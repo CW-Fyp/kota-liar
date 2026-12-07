@@ -40,7 +40,7 @@
         <label>Nama dalam game <input id="inName" maxlength="14" placeholder="Nama awak"></label>
         <div class="row">
           <label>Watak
-            <select id="inModel"><option value="soldier">Askar</option><option value="xbot">Robot</option></select>
+            <select id="inModel"><option value="lelaki">Lelaki</option><option value="perempuan">Perempuan</option><option value="soldier">Askar</option></select>
           </label>
           <label>Warna kereta <input id="inColor" type="color" value="#c0392b"></label>
         </div>
@@ -84,7 +84,7 @@
     </div>
     <div class="help">
       <b>Kawalan:</b> WASD gerak · Shift lari · Space lompat / brek tangan · F naik/turun kereta · G tumpang kereta kawan ·
-      K panggil kereta garaj · Tetikus pandang · H hon · L lampu · R pulih kereta · T chat · Tab pemain · Esc jeda
+      K panggil kereta garaj · Klik kiri tumbuk/tembak · Klik kanan bidik · 1/2/3 atau Q tukar senjata · E guna · Tetikus pandang · H hon · L lampu · R pulih kereta · T chat · Tab pemain · Esc jeda
     </div>
   </div>
 </div>
@@ -97,6 +97,7 @@
   <div id="clock">12:00</div>
   <canvas id="minimap" width="280" height="180"></canvas>
   <div id="speedo" class="hidden"><span id="speedVal">0</span><small>km/j</small></div>
+  <div id="weapon"></div>
   <div id="health" class="hidden"><div id="healthFill"></div><span>KERETA</span></div>
   <div id="prompt" class="hidden"></div>
   <div id="toast"></div>

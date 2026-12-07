@@ -31,6 +31,7 @@ import { TouchControls, isTouchDevice } from './ui/touch.js';
 import { Account } from './game/account.js';
 import { PauseMenu } from './ui/pauseMenu.js';
 import { Story } from './modes/story.js';
+import { Combat } from './game/combat.js';
 import { CARS, applyFinish } from './data/garage.js';
 import { makeRng } from './core/rng.js';
 
@@ -99,6 +100,7 @@ class Game {
     this.account = new Account(this);
     this.pause = new PauseMenu(this);
     this.story = new Story(this);
+    this.combat = new Combat(this);
     this._spawnParked();
     this._bindUi();
     this.account.init();
@@ -195,6 +197,7 @@ class Game {
     this.player = new Player(this.r.scene, this.assets, s, { x: sp.x + (idx % 3) * 1.5, z: sp.z + Math.floor(idx / 3) * 1.5 });
     this.player.y = this.city.heightAt(this.player.x, this.player.z);
     this.rig.yaw = 0;
+    this.combat.equip(this.combat.cur);
     if (this.session) {
       for (const p of this.session.players.values()) if (p.id !== this.session.id) this._addRemote(p);
       this._applyWorld(this.session.world);
@@ -465,9 +468,9 @@ class Game {
     if (st.resScale !== 'auto') { this.r.gl.setPixelRatio(maxPr * st.resScale); this.r.resize(); }
   }
   // Letak kereta garaj (tanpa naik) di satu titik - untuk misi cerita
-  summonCarAt(x, z) {
+  summonCarAt(x, z, color = null) {
     const ch = this.account.choice, id = `story-${++this.carSeq}`;
-    const car = { id, x, z, yaw: 0, color: ch.color, slot: this.inst.alloc(ch.color), finish: ch.finish, tune: CARS[ch.car]?.tune };
+    const car = { id, x, z, yaw: 0, color: color || ch.color, slot: this.inst.alloc(ch.color), finish: ch.finish, tune: CARS[ch.car]?.tune };
     this.parked.set(id, car); this._placeParked(car);
   }
 
@@ -702,6 +705,7 @@ class Game {
       this.audio.engine(true, Math.min(1, Math.abs(v.vF) / 45 + (c.throttle ? 0.1 : 0)));
     } else { // ---- berjalan kaki ----
       p.updateFoot(dt, frozen ? NO_INPUT : I, this.rig.yaw, this.city);
+      if (this.rig.aiming) p.yaw = this.rig.yaw; // bidik: badan ikut arah kamera
       const near = this.nearestCar(3.6), rc = this.session ? this.nearestRemoteCar() : null;
       if (rc) prompt = `G untuk tumpang kereta ${rc.info.name}` + (near ? ' · F naik kereta' : '');
       else if (near) prompt = 'Tekan F untuk naik kereta';
@@ -709,6 +713,7 @@ class Game {
       else if (rc && I.hit('KeyG')) this.startRide(rc);
       if (I.hit('KeyK')) { if (!this.freeish) this.hud.toast('Tak boleh semasa mod berjalan'); else this.summonCar(); }
     }
+    this.combat.update(dt, frozen || disabled ? NO_INPUT : I);
     this._dynamicCollisions();
     p.vehicle?.sync(this.env.night);
     if (this.myBar) flashLightBar(this.myBar, performance.now() / 1000);
@@ -756,6 +761,8 @@ class Game {
     this.hud.money(this.save.money);
     this.hud.clock(this.env.clockText + (Q.has('debug') || this.save.settings.showFps ? ` · ${this.fps} FPS` : ''));
     this.hud.speed(myV ? Math.abs(myV.vF) * 3.6 : null);
+    const wt = myV || this.ride ? '' : this.combat.hudText(); if (wt !== this._wt) { this._wt = wt; $('weapon').textContent = wt; }
+    $('crosshair').classList.toggle('aim', this.rig.aiming);
     $('health').classList.toggle('hidden', this.mode !== 'derby' || !myV);
     if (this.mode === 'derby' && myV) $('healthFill').style.width = Math.max(0, myV.health) + '%';
     const players = [{ x: pos.x, z: pos.z, self: true, yaw: p.heading - this.rig.yaw }];

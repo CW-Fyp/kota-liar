@@ -7,7 +7,9 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 const LIST = [
   ['soldier', 'gltf', 'assets/models/soldier.glb'],
-  ['xbot', 'gltf', 'assets/models/xbot.glb'],
+  ['xbot', 'gltf', 'assets/models/xbot.glb'],      // sumber animasi jalan/lari untuk model manusia
+  ['michelle', 'gltf', 'assets/models/michelle.glb'],
+  ['rpm', 'gltf', 'assets/models/rpm.glb'],
   ['car', 'gltf', 'assets/models/car.glb'],
   ['carAO', 'tex', 'assets/models/car_ao.png'],
   ['hdrDay', 'hdr', 'assets/hdr/pedestrian_overpass_1k.hdr'],

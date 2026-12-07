@@ -30,6 +30,10 @@ Daftar di menu (bahagian AKAUN). Duit disimpan dalam database, boleh beli kereta
 | F | Naik / turun kereta |
 | G | Tumpang kereta kawan |
 | K | Panggil kereta dari garaj |
+| Klik kiri | Tumbuk / tembak |
+| Klik kanan | Bidik |
+| 1 / 2 / 3 / Q | Tukar senjata |
+| E | Guna (cth. pecah bilik kebal) |
 | Tetikus | Pusing kamera (klik skrin dulu) |
 | H | Hon |
 | L | Lampu kereta |

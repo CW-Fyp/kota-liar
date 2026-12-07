@@ -39,7 +39,7 @@ export class Session {
   _hostReceive(from, m) {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'hello') {
-      const p = { id: from, name: this.clean(m.name, 14) || 'Pemain', model: m.model === 'xbot' ? 'xbot' : 'soldier', color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#888888' };
+      const p = { id: from, name: this.clean(m.name, 14) || 'Pemain', model: ['lelaki', 'perempuan', 'soldier'].includes(m.model) ? m.model : 'lelaki', color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#888888' };
       this.players.set(from, p);
       this.tr.sendTo(from, { t: 'welcome', id: from, players: [...this.players.values()], world: this.world, race: this.raceInfo || null });
       this.tr.broadcast({ t: 'join', p }, from);

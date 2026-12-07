@@ -11,7 +11,7 @@ export class Peds {
     this.city = city; this.rng = makeRng(42); this.list = [];
     for (let i = 0; i < count; i++) {
       const loop = this.rng.pick(city.pedLoops);
-      const ch = new Character(assets, 'xbot', this.rng.pick(TINTS));
+      const ch = new Character(assets, this.rng() < 0.5 ? 'lelaki' : 'perempuan', this.rng.pick(TINTS));
       scene.add(ch.root);
       const k = this.rng.int(0, 3), dir = this.rng() < 0.5 ? 1 : -1;
       const p0 = loop[k];

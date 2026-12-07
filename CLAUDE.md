@@ -47,7 +47,7 @@ Lihat `docs/BLUEPRINT.md` bahagian 2. Fail penting:
 - Semua kereta AI dan parkir dirender guna `InstancedMesh` ikut bahan (≈18 draw call untuk ~80 kereta).
 - Dua SpotLight lampu hadapan DIKONGSI (dipindah ke kereta pemain). Bilangan lampu mesti tetap, kalau tidak shader dikompil semula dan game tersentak beberapa saat.
 - Tekstur jalan, kaki lima dan fasad dilukis guna Canvas (1024px). Tiada aset pixel.
-- Watak Mixamo (soldier/xbot) diguna pada skala 1 dan DIPUSING 180° (model asal menghadap -Z). Box3 pada skinned mesh tak tepat, jadi jangan auto-skala.
+- Watak (`js/entities/character.js` MODELS): Askar=Soldier (yaw π, model asal hadap -Z), Lelaki=Ready Player Me, Perempuan=Michelle (yaw 0, hadap +Z; diukur dari arah jari kaki). Animasi Idle/Walk/Run Soldier disalin (putaran tulang, TANPA Hips & posisi). retargetClip penuh gagal (watak terbalik) - jangan guna. Box3 pada skinned mesh tak tepat.
 - Kualiti: low/medium/high/ultra. Pantulan air (render 2x) hanya Ultra. Resolusi adaptif turun bila FPS < 45.
 - Trafik dan pejalan kaki adalah setempat (tak di-sync) untuk jimat bandwidth. Kereta parkir yang diambil/ditinggal pula di-sync.
 
@@ -58,14 +58,16 @@ Lihat `docs/BLUEPRINT.md` bahagian 2. Fail penting:
 - Kawalan sentuh iPad; app desktop (PWA).
 - UI gaya sinematik (rujukan susun atur GTA V, aset sendiri): menu jeda bertab PETA/MOD/TETAPAN/STATISTIK (`js/ui/pauseMenu.js`),
   11 tetapan grafik/kawalan (`applySettings()` dalam main.js), peta mini segi empat, jalur MISI BERJAYA/GAGAL (+ skrin hitam-putih), loading bergambar + tip.
-- MOD CERITA (`js/modes/story.js`): 5 misi dengan Abang Jo di bengkel (penanda kuning); diuji penuh 1-5. Mod 'story' benarkan polis, keluar kereta & K.
+- MOD CERITA (`js/modes/story.js`): 9 misi dengan Abang Jo di bengkel (penanda kuning): 1-5 asas + siri HEIST 6-9 (Setup: Kereta Lari, Setup: Senjata [3 pengawal], Setup: Tinjau Bank, HEIST bank [tahan E 7s, 4 bintang, lari ke lokap]). Diuji penuh 1-9. Langkah boleh guna `pt` fungsi & `hold`.
+- Pertarungan (`js/game/combat.js`): klik kiri tumbuk/tembak, klik kanan bidik, 1/2/3/Q/roda tukar senjata. Tumbuk orang = rompak RM (+30% dapat pistol). Pistol & SMG; sasaran pengsan & bangun (tiada darah). Kereta polis rosak selepas 8 das. Jenayah naikkan bintang (kecuali misi `noCops`).
 - Betulkan glitch video pengguna: rumput prosedural lembut (`T.grassSoft`), cahaya lampu jalan dilembutkan, pejalan kaki warna semula jadi, malam lebih cerah sikit.
 - Ujian automatik ada dalam `tests/` (Playwright + Chrome headless, SwiftShader).
 
 ## Isu tertunggak / had
 - Online sebenar (PeerJS) belum diuji dengan 2 komputer berbeza. Yang diuji hanya transport tempatan. Sesetengah rangkaian (CGNAT telco) mungkin perlukan TURN.
 - Hanya satu model kereta (Ferrari 458, lesen bukan komersial). Warna berbeza-beza.
-- Pejalan kaki guna model robot Xbot (berwarna).
+- Pejalan kaki & pemain kini manusia (Lelaki/Perempuan/Askar). Animasi pinggul tak bergerak (pinggul dibuang semasa salin animasi).
+- Tiada animasi tumbuk/bidik sebenar (badan condong sahaja); pengawal tidak menembak balik.
 - Trafik, polis AI & pejalan kaki berbeza bagi setiap pemain (tak di-sync).
 - Semua kereta garaj guna model 3D yang sama (beza prestasi & cat sahaja).
 - Duit dikira di pelayar pemain (P2P), pelayan hanya hadkan kadar. Untuk game kawan-kawan memadai.

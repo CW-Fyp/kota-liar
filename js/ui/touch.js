@@ -14,6 +14,9 @@ export class TouchControls {
         <button data-k="KeyG">G<br><small>Tumpang</small></button>
         <button data-k="KeyH">📯<br><small>Hon</small></button>
         <button data-k="KeyK">K<br><small>Kereta saya</small></button>
+        <button data-k="Mouse0">👊<br><small>Serang</small></button>
+        <button data-k="KeyQ">⇄<br><small>Senjata</small></button>
+        <button data-k="KeyE">E<br><small>Guna</small></button>
         <button data-k="KeyT">💬</button>
         <button data-k="Escape">⏸</button>
       </div>`;

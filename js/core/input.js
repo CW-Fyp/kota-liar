@@ -18,12 +18,19 @@ export class Input {
       ku: (e) => this.keys.delete(e.code),
       mm: (e) => { if (this.locked) { this.mouseDX += e.movementX; this.mouseDY += e.movementY; } },
       plc: () => { this.locked = document.pointerLockElement === canvas; },
+      // butang tetikus dianggap "kekunci" Mouse0 (kiri) / Mouse2 (kanan) hanya bila pointer dikunci
+      md: (e) => { if (!this.enabled || !this.locked) return; const c = 'Mouse' + e.button; if (!this.keys.has(c)) this.pressed.add(c); this.keys.add(c); },
+      mu: (e) => this.keys.delete('Mouse' + e.button),
+      wh: (e) => { if (this.locked && this.enabled) this.pressed.add(e.deltaY > 0 ? 'WheelDown' : 'WheelUp'); },
+      ctx: (e) => { if (this.locked) e.preventDefault(); },
       blur: () => this.keys.clear(),
     };
     addEventListener('keydown', this._h.kd);
     addEventListener('keyup', this._h.ku);
     addEventListener('mousemove', this._h.mm);
     addEventListener('blur', this._h.blur);
+    addEventListener('mousedown', this._h.md); addEventListener('mouseup', this._h.mu);
+    addEventListener('wheel', this._h.wh, { passive: true }); addEventListener('contextmenu', this._h.ctx);
     document.addEventListener('pointerlockchange', this._h.plc);
   }
   lock() { if (!this.locked) this.canvas.requestPointerLock?.()?.catch?.(() => {}); }
@@ -35,6 +42,8 @@ export class Input {
   dispose() {
     removeEventListener('keydown', this._h.kd); removeEventListener('keyup', this._h.ku);
     removeEventListener('mousemove', this._h.mm); removeEventListener('blur', this._h.blur);
+    removeEventListener('mousedown', this._h.md); removeEventListener('mouseup', this._h.mu);
+    removeEventListener('wheel', this._h.wh); removeEventListener('contextmenu', this._h.ctx);
     document.removeEventListener('pointerlockchange', this._h.plc);
   }
 }

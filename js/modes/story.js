@@ -17,12 +17,20 @@ export class Story {
     // Lokasi penting
     this.garage = { x: L(2) + W, z: L(4) + W + 6 };          // bengkel Abang Jo
     this.spots = { d1: { x: L(5) - W, z: L(1) + W + 10 }, d2: { x: L(6) + W, z: L(5) - W - 8 }, d3: { x: L(1) - W, z: L(6) - W - 12 }, heat: { x: L(5) + W, z: L(3) - W - 6 } };
+    // Bank (bangunan tinggi paling dekat pusat), gudang & lokap untuk siri HEIST
+    const bank = c.buildings.slice().sort((a, b) => Math.hypot((a[0] + a[2]) / 2, (a[1] + a[3]) / 2) - Math.hypot((b[0] + b[2]) / 2, (b[1] + b[3]) / 2))[0];
+    this.bank = { x: (bank[0] + bank[2]) / 2, z: bank[1] - 1.2, b: bank };                       // pintu bank (muka selatan)
+    this.bankFront = { x: this.bank.x + 6, z: bank[1] - 11 };                                      // jalan depan bank
+    this.lockup = { x: L(6) - W, z: L(6) - W - 4 };                                                // lokap rahsia
+    this.warehouse = { x: L(1) + W + 8, z: L(1) + W + 2 };                                         // gudang senjata
+    this.vantage = [{ x: L(3) + W, z: L(3) - W }, { x: L(4) - W, z: L(3) - W - 3 }, { x: L(4) - W, z: L(4) + W }];
+    this.guards = [];
     this.save = game.save; this.save.story = this.save.story || { done: 0 };
     this.active = null; this.step = 0; this.t = 0; this.lines = []; this.target = null; this.markers = [];
     this.missions = this._missions();
     this.total = this.missions.length;
     // Watak penghubung (NPC) + tanda nama
-    this.jo = new Character(game.assets, 'xbot', '#e67e22');
+    this.jo = new Character(game.assets, 'lelaki', '#e67e22');
     const tag = makeNameTag(JO, '#f2c94c'); tag.position.y = 2.2; this.jo.root.add(tag);
     this.jo.root.position.set(this.garage.x, c.heightAt(this.garage.x, this.garage.z), this.garage.z);
     game.r.scene.add(this.jo.root); this.jo.root.visible = false;
@@ -81,6 +89,45 @@ export class Story {
         act((st) => { if (st.derbyPos !== 0) st.fail('Kereta awak hancur di arena.'); }),
         say([JO, 'Mulai hari ni, Kota Liar kenal nama kau. Tahniah, bos!']),
       ] },
+      // ===================== SIRI HEIST: BANK KOTA LIAR =====================
+      { name: 'Setup: Kereta Lari', reward: 1000, steps: [
+        say([JO, 'Aku ada rancangan besar. Bank Kota Liar.'], [JO, 'Tapi kita perlu persiapan. Pertama, kereta lari yang laju & bersih.'], [JO, 'Ada kereta hitam parkir dekat timur. Bawa ke lokap rahsia aku. Jangan sampai polis nampak.']),
+        act((st, g) => { st.carPt = { x: S.heat.x - 10, z: S.heat.z }; g.summonCarAt(st.carPt.x, st.carPt.z, '#111111'); }),
+        go('Pergi ke <b>kereta lari</b> (hitam)', () => this.carPt, 5),
+        until('Naik <b>kereta lari</b>', (g) => !!g.player.vehicle),
+        go('Bawa ke <b>lokap rahsia</b>', () => this.lockup, 7, true),
+        say([JO, 'Kereta dah ada. Seterusnya: senjata.']),
+      ] },
+      { name: 'Setup: Senjata', reward: 1500, noCops: true, steps: [
+        say([JO, 'Ada gudang dekat barat daya. Geng Selatan simpan SMG dekat situ.'], [JO, 'Tiga pengawal. Pengsankan semua, ambil senjata. Tumbuk pun boleh, tembak lagi cepat.']),
+        go('Pergi ke <b>gudang</b>', () => this.warehouse, 14),
+        act((st, g) => st.spawnGuards(g)),
+        until('Pengsankan <b>3 pengawal</b> (klik kiri)', (g, st) => st.guards.length && st.guards.every((x) => x.ko)),
+        act((st, g) => { g.combat.give('smg', 120); g.combat.give('pistol', 24); g.hud.toast('Dapat SMG + pistol! (tekan 3)'); }),
+        go('Bawa senjata ke <b>lokap rahsia</b>', () => this.lockup, 7),
+        act((st) => st.clearGuards()),
+        say([JO, 'Mantap! Satu lagi: tinjau bank dulu.']),
+      ] },
+      { name: 'Setup: Tinjau Bank', reward: 1200, time: 150, steps: [
+        say([JO, 'Jalan kaki keliling bank. Tengok kamera & pintu. Tiga tempat.'], [JO, 'Jangan bawa kereta, nanti orang perasan. Ada dua setengah minit.']),
+        act((st) => { st.timer = st.active.time; if (st.g.player.vehicle) st.g.exitCar(); }),
+        go('Tinjau <b>sudut 1</b> (jalan kaki)', () => this.vantage[0], 4),
+        go('Tinjau <b>sudut 2</b> (jalan kaki)', () => this.vantage[1], 4),
+        go('Tinjau <b>sudut 3</b> (jalan kaki)', () => this.vantage[2], 4),
+        act((st) => { st.timer = null; }),
+        say([JO, 'Bagus. Bilik kebal dekat pintu selatan. Malam ni kita masuk!']),
+      ] },
+      { name: 'HEIST: Bank Kota Liar', reward: 30000, steps: [
+        say([JO, 'Ini dia. Kereta lari dah aku letak depan bank.'], [JO, 'Masuk, pecahkan bilik kebal, ambil duit, lari. Polis akan datang ramai!']),
+        act((st, g) => { g.summonCarAt(this.bankFront.x, this.bankFront.z, '#111111'); }),
+        go('Pergi ke <b>pintu bank</b>', () => this.bank, 4),
+        { obj: 'Tahan <b>E</b> untuk pecah bilik kebal', pt: () => this.bank, r: 4, hold: 7 },
+        act((st, g) => { g.hud.toast('💰 Dapat beg duit! Polis datang!'); g.wanted.crime(4, 'Rompak bank', g.hud); g.combat.panic(this.bank.x, this.bank.z, 50); }),
+        until('Naik <b>kereta lari</b> di depan bank', (g) => !!g.player.vehicle, () => this.bankFront),
+        until('<b>Lepaskan diri</b> dari polis!', (g) => g.wanted.stars <= 0),
+        go('Bawa duit ke <b>lokap rahsia</b>', () => this.lockup, 7, true),
+        say([JO, 'HAHAHA! Tiga puluh ribu! Kota Liar milik kita!']),
+      ] },
     ];
   }
 
@@ -101,18 +148,38 @@ export class Story {
     this.save.story.done = Math.max(this.save.story.done, i + 1); writeSave(this.save);
     g.addMoney(m.reward); g.audio.cash();
     const last = i + 1 >= this.total;
-    g.overlay('MISI BERJAYA', `${esc(m.name)}<br>Ganjaran: <b style="color:#7dff8a">RM ${m.reward.toLocaleString('ms-MY')}</b>${last ? '<br><br>🏆 TAMAT CERITA! Awak raja Kota Liar.' : '<br><br>Misi seterusnya: cari penanda kuning di peta.'}`);
+    g.overlay('MISI BERJAYA', `${esc(m.name)}<br>Ganjaran: <b style="color:#7dff8a">RM ${m.reward.toLocaleString('ms-MY')}</b>${last ? '<br><br>🏆 TAMAT CERITA! Heist berjaya, awak jutawan Kota Liar.' : '<br><br>Misi seterusnya: cari penanda kuning di peta.'}`);
   }
   _cleanup() {
     const g = this.g;
     this.active = null; this.target = null; this.timer = null; this.lines = [];
     if (this.rival) { this.rival.dispose(); this.rival = null; }
+    this.clearGuards(); this.holdT = 0;
     if (g.mode === 'story') g.mode = null;
     g.race.reset(); this.goal.visible = false;
     $('subs').innerHTML = ''; $('objective').innerHTML = '';
   }
   onBusted() { if (this.active) { this.fail('Awak ditangkap polis.'); return true; } return false; }
   onDerbyResult(pos) { this.derbyPos = pos; if (this.active && this.g.mode !== 'story') this.g.mode = 'story'; }
+
+  spawnGuards(g) {
+    this.clearGuards();
+    for (let k = 0; k < 3; k++) {
+      const ch = new Character(g.assets, 'soldier');
+      const x = this.warehouse.x + Math.cos(k * 2.1) * 5, z = this.warehouse.z + Math.sin(k * 2.1) * 5;
+      ch.root.position.set(x, g.city.heightAt(x, z), z); g.r.scene.add(ch.root);
+      this.guards.push({ ch, x, z, yaw: 0, down: 0, vx: 0, vz: 0, guard: true, ko: false });
+    }
+  }
+  clearGuards() { for (const q of this.guards) q.ch.dispose(); this.guards = []; }
+  _updateGuards(dt) {
+    const p = this.g.player.pos;
+    for (const q of this.guards) {
+      if (q.ko) { q.ch.lie = Math.min(1, q.ch.lie + dt * 5); q.x += q.vx * dt; q.z += q.vz * dt; q.vx *= Math.exp(-4 * dt); q.vz *= Math.exp(-4 * dt); }
+      else q.yaw = Math.atan2(p.x - q.x, p.z - q.z); // pandang pemain
+      q.ch.root.position.set(q.x, this.g.city.heightAt(q.x, q.z), q.z); q.ch.root.rotation.y = q.yaw; q.ch.setState('idle'); q.ch.update(dt);
+    }
+  }
 
   startRival(g) {
     const seed = 777 + Math.floor(Math.random() * 1000);
@@ -138,6 +205,7 @@ export class Story {
       if (d < 3.5) this.start(this.save.story.done);
       else if (d < 25) g.hud.prompt(`Misi ${this.save.story.done + 1}: ${next.name} · masuk ke penanda kuning`);
     }
+    this._updateGuards(dt);
     if (!this.active) return;
     // Pemasa misi
     if (this.timer !== null && this.timer !== undefined) { this.timer -= dt; if (this.timer <= 0) { this.fail('Masa tamat!'); return; } }
@@ -155,10 +223,20 @@ export class Story {
     if (s.act) { s.act(this, g); if (this.active) next1(); return; }
     const timerTxt = this.timer ? ` · <b>${Math.ceil(this.timer)}s</b>` : '';
     $('objective').innerHTML = s.obj + timerTxt;
-    if (s.pt) {
-      this.target = s.pt; this.goal.visible = true; this.goal.position.set(s.pt.x, 6, s.pt.z);
-      const ok = Math.hypot(p.x - s.pt.x, p.z - s.pt.z) < (s.r || 6) && (!s.needCar || g.player.vehicle);
-      if (s.needCar && !g.player.vehicle && Math.hypot(p.x - s.pt.x, p.z - s.pt.z) < 10) $('objective').innerHTML = 'Awak perlu <b>kereta</b>!';
+    const pt = typeof s.pt === 'function' ? s.pt() : s.pt;
+    if (s.hold) { // tahan kekunci E di kawasan tertentu
+      this.target = pt; this.goal.visible = true; this.goal.position.set(pt.x, 6, pt.z);
+      const inside = Math.hypot(p.x - pt.x, p.z - pt.z) < s.r;
+      if (inside && g.input.down('KeyE') && g.state === 'PLAYING') this.holdT = (this.holdT || 0) + dt;
+      const pct = Math.min(100, Math.round(((this.holdT || 0) / s.hold) * 100));
+      $('objective').innerHTML = s.obj + (inside ? ` · <b>${pct}%</b>` : '');
+      if (pct >= 100) { this.holdT = 0; g.audio.beep(900, 0.3); next1(); }
+      return;
+    }
+    if (pt) {
+      this.goal.visible = true; this.goal.position.set(pt.x, 6, pt.z);
+      const ok = Math.hypot(p.x - pt.x, p.z - pt.z) < (s.r || 6) && (!s.needCar || g.player.vehicle);
+      if (s.needCar && !g.player.vehicle && Math.hypot(p.x - pt.x, p.z - pt.z) < 10) $('objective').innerHTML = 'Awak perlu <b>kereta</b>!';
       if (ok && !s.until) { g.audio.beep(1200, 0.12); next1(); return; }
     } else { this.goal.visible = false; this.target = null; }
     if (s.until) {

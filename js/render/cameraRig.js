@@ -6,7 +6,7 @@ import { clamp, damp, dampAngle } from '../core/rng.js';
 export class CameraRig {
   constructor(camera) {
     this.cam = camera; this.yaw = 0; this.pitch = 0.25; this.dist = 4.5;
-    this.idle = 10; this.target = new THREE.Vector3(); this.sens = 1.4; this.baseFov = 62; this.invert = false;
+    this.idle = 10; this.target = new THREE.Vector3(); this.sens = 1.4; this.baseFov = 62; this.invert = false; this.aiming = false;
     this._dir = new THREE.Vector3(); this._o = new THREE.Vector3();
   }
   update(dt, input, focus, inCar, carYaw, speed, col) {
@@ -19,7 +19,7 @@ export class CameraRig {
       this.yaw = dampAngle(this.yaw, carYaw, 2.5, dt);
       this.pitch = damp(this.pitch, 0.18, 2, dt);
     }
-    const wantDist = inCar ? 7.2 + Math.min(speed, 40) * 0.06 : 4.3;
+    const wantDist = inCar ? 7.2 + Math.min(speed, 40) * 0.06 : (this.aiming ? 2.3 : 4.3);
     this.dist = damp(this.dist, wantDist, 4, dt);
     const h = inCar ? 1.6 : 1.55;
     this.target.set(focus.x, focus.y + h, focus.z);
@@ -30,12 +30,13 @@ export class CameraRig {
     const d = Math.max(0.8, hit - 0.35);
     this._o.copy(this.target).addScaledVector(this._dir, d);
     // sisi kanan sedikit (gaya GTA) bila berjalan
-    if (!inCar) { this._o.x += -Math.cos(this.yaw) * 0.45; this._o.z += Math.sin(this.yaw) * 0.45; }
+    const side = this.aiming ? 0.75 : 0.45;
+    if (!inCar) { this._o.x += -Math.cos(this.yaw) * side; this._o.z += Math.sin(this.yaw) * side; }
     this._o.y = Math.max(this._o.y, focus.y + 0.4);
     this.cam.position.copy(this._o);
-    const look = this.target.clone(); if (!inCar) { look.x += -Math.cos(this.yaw) * 0.45; look.z += Math.sin(this.yaw) * 0.45; }
+    const look = this.target.clone(); if (!inCar) { look.x += -Math.cos(this.yaw) * side; look.z += Math.sin(this.yaw) * side; }
     this.cam.lookAt(look);
-    const fov = inCar ? this.baseFov + Math.min(speed, 45) * 0.32 : this.baseFov;
+    const fov = inCar ? this.baseFov + Math.min(speed, 45) * 0.32 : (this.aiming ? this.baseFov - 14 : this.baseFov);
     if (Math.abs(this.cam.fov - fov) > 0.05) { this.cam.fov = damp(this.cam.fov, fov, 3, dt); this.cam.updateProjectionMatrix(); }
   }
 }
