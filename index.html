@@ -24,10 +24,10 @@
 
 <!-- BOOT / LOADING -->
 <div id="boot" class="screen">
-  <div class="brand">KOTA <span>LIAR</span></div>
-  <div class="sub">ONLINE</div>
-  <div class="bar"><div id="bootBar"></div></div>
-  <div id="bootText">Memuatkan...</div>
+  <div class="boot-art"></div>
+  <div class="boot-brand"><div class="brand">KOTA <span>LIAR</span></div><div class="sub">ONLINE</div></div>
+  <div class="boot-tip" id="bootTip"></div>
+  <div class="boot-load"><span id="bootText">Memuatkan...</span><div class="spin"></div><div class="bar"><div id="bootBar"></div></div></div>
 </div>
 
 <!-- MAIN MENU -->
@@ -52,7 +52,8 @@
             <option value="ultra">Ultra (RTX, pantulan air)</option>
           </select>
         </label>
-        <button id="btnSolo" class="btn primary">MAIN SOLO</button>
+        <button id="btnStory" class="btn primary">📖 MOD CERITA</button>
+        <button id="btnSolo" class="btn">BEBAS (SOLO)</button>
         <button id="btnInstall" class="btn install">⬇ PASANG GAME (APP DESKTOP / iPAD)</button>
         <div id="installHelp" class="hint hidden"></div>
         <div class="row">
@@ -104,34 +105,50 @@
   <div id="chatLog"></div>
   <input id="chatInput" class="hidden" maxlength="120" placeholder="Tulis mesej, Enter untuk hantar">
   <div id="players" class="hidden"></div>
+  <div id="subs"></div>
+  <div id="objective"></div>
   <div id="crosshair"></div>
 </div>
 
-<!-- PAUSE -->
+<!-- PAUSE (menu jeda bertab) -->
 <div id="pause" class="screen dim hidden">
-  <div class="panel">
-    <h2>JEDA</h2>
-    <button id="btnResume" class="btn primary">SAMBUNG</button>
-    <div class="modeHead">MOD PERMAINAN <small id="modeNote"></small></div>
-    <div class="row">
-      <button id="btnRace" class="btn">🏁 LUMBA</button>
-      <button id="btnDerby" class="btn">💥 DERBY</button>
+  <div class="pm">
+    <div class="pm-head">
+      <div class="pm-title">KOTA <span>LIAR</span></div>
+      <div class="pm-info"><b id="pmName">Pemain</b><span id="pmClock">12:00</span><span id="pmMoney" class="g">RM 0</span></div>
     </div>
-    <button id="btnCnr" class="btn">🚓 POLIS vs PENJAHAT</button>
-    <button id="btnGarage2" class="btn">🚗 GARAJ</button>
-    <label>Sensitiviti tetikus <input id="inSens" type="range" min="0.5" max="3" step="0.1" value="1.4"></label>
-    <label>Bunyi <input id="inVol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
-    <label>Masa hari <input id="inTime" type="range" min="0" max="24" step="0.25" value="17"></label>
-    <button id="btnQuit" class="btn danger">KELUAR KE MENU</button>
+    <div class="pm-tabs">
+      <button class="pm-tab on" data-tab="map">PETA</button>
+      <button class="pm-tab" data-tab="modes">MOD</button>
+      <button class="pm-tab" data-tab="settings">TETAPAN</button>
+      <button class="pm-tab" data-tab="stats">STATISTIK</button>
+    </div>
+    <div class="pm-body">
+      <div class="pm-page" data-page="map"><canvas id="bigMap" width="900" height="560"></canvas><div class="pm-legend">⬆ Awak · <i style="color:#ffd24a">●</i> Kawan · <i style="color:#3d7bff">●</i> Polis · <i style="color:#ffc400">●</i> Checkpoint · <i style="color:#3dff7a">●</i> Titik lari</div></div>
+      <div class="pm-page hidden" data-page="modes">
+        <div class="pm-list">
+          <button id="btnResume" class="pm-row">Sambung main<span>Esc</span></button>
+          <button id="btnRace" class="pm-row">🏁 Lumba checkpoint<span>Host / Solo</span></button>
+          <button id="btnDerby" class="pm-row">💥 Derby kereta<span>Host / Solo lawan bot</span></button>
+          <button id="btnCnr" class="pm-row">🚓 Polis vs Penjahat<span>2+ pemain</span></button>
+          <button id="btnGarage2" class="pm-row">🚗 Garaj<span>Kereta & cat</span></button>
+          <button id="btnQuit" class="pm-row danger">Keluar ke menu utama</button>
+        </div>
+        <div class="pm-desc" id="modeNote"></div>
+      </div>
+      <div class="pm-page hidden" data-page="settings"><div class="pm-list" id="settingsList"></div><div class="pm-desc" id="settingsDesc">Pilih tetapan, guna ‹ › untuk ubah.</div></div>
+      <div class="pm-page hidden" data-page="stats"><div class="pm-list" id="statsList"></div></div>
+    </div>
+    <div class="pm-foot">Esc Sambung · Klik tab untuk tukar</div>
   </div>
 </div>
 
 <!-- KEPUTUSAN / TERTANGKAP (MISSION_COMPLETE / GAME_OVER) -->
-<div id="results" class="screen dim hidden">
-  <div class="panel">
-    <h2 id="resultsTitle">KEPUTUSAN</h2>
-    <div id="resultsList"></div>
-    <button id="btnResultsOk" class="btn primary">TERUSKAN</button>
+<div id="results" class="screen hidden">
+  <div class="band">
+    <div id="resultsTitle" class="band-title">KEPUTUSAN</div>
+    <div id="resultsList" class="band-body"></div>
+    <button id="btnResultsOk" class="btn primary band-btn">TERUSKAN</button>
   </div>
 </div>
 

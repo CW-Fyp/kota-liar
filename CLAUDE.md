@@ -57,6 +57,17 @@ Lihat `docs/BLUEPRINT.md` bahagian 2. Fail penting:
 - Kawalan sentuh iPad; app desktop (PWA).
 - Ujian automatik ada dalam `tests/` (Playwright + Chrome headless, SwiftShader).
 
+## KERJA SEPARUH JALAN (cawangan `wip-ui-cerita`, BELUM di-deploy)
+Dihentikan 7 Dis 2026 20:45 atas permintaan pengguna. `main` = versi live yang stabil.
+- SIAP (belum diintegrasi): `index.html` (menu jeda bertab, loading bergambar, jalur keputusan, #subs/#objective, butang MOD CERITA),
+  CSS gaya sinematik (hujung `css/style.css`), `js/ui/pauseMenu.js` (tab PETA/MOD/TETAPAN/STATISTIK + tetapan grafik),
+  `js/modes/story.js` (5 misi cerita, NPC Abang Jo), `assets/ui/loading.jpg` (perlu diganti gambar tanpa HUD).
+- BELUM: sambung ke `main.js` -> import PauseMenu & Story; `applySettings()` (resScale, shadows, bloom, fogMul, fov, invertY, showFps);
+  `overlay(title, html, after, fail)` tambah kelas `.band.fail` + `body.desat`; `summonCarAt(x,z)`; mod 'story' benarkan polis/keluar kereta/K;
+  `busted()` panggil `story.onBusted()`; `showDerbyResults` panggil `story.onDerbyResult(pos)`; minimap jadi segi empat (clip roundRect);
+  boot tips (#bootTip); butang btnStory; buang ikatan lama inSens/inVol/inTime; CameraRig guna baseFov & invert; pokok palma.
+- Rujukan UI: gameuidatabase GTA V (id=115) & video gameplay GTA V (hanya susun atur, jangan salin aset/logo/fon).
+
 ## Isu tertunggak / had
 - Online sebenar (PeerJS) belum diuji dengan 2 komputer berbeza. Yang diuji hanya transport tempatan. Sesetengah rangkaian (CGNAT telco) mungkin perlukan TURN.
 - Hanya satu model kereta (Ferrari 458, lesen bukan komersial). Warna berbeza-beza.
