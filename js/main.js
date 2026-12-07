@@ -800,8 +800,18 @@ class Game {
 // Pasang sebagai app (PWA): ikon desktop + tetingkap sendiri
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 let installEvt = null;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('btnInstall').classList.remove('hidden'); });
-$('btnInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('btnInstall').classList.add('hidden'); };
+const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+if (standalone) $('btnInstall').classList.add('hidden'); // sudah dibuka sebagai app
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+addEventListener('appinstalled', () => { $('btnInstall').classList.add('hidden'); $('installHelp').classList.remove('hidden'); $('installHelp').textContent = 'Berjaya dipasang! Buka "Kota Liar" dari desktop / menu Start.'; });
+$('btnInstall').onclick = async () => {
+  if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; return; }
+  // pelayar tak beri tetingkap pasang automatik: tunjuk cara manual
+  const ios = /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  const h = $('installHelp'); h.classList.remove('hidden');
+  h.innerHTML = ios ? 'iPad (Safari): tekan butang <b>Kongsi ⬆</b> → <b>Tambah ke Skrin Utama</b>.'
+    : 'Chrome/Edge: tekan ikon <b>pasang ⊕</b> di hujung kanan bar alamat, atau menu <b>⋮</b> → <b>Simpan dan kongsi / Apps</b> → <b>Pasang Kota Liar</b>.';
+};
 
 const game = new Game();
 window.__game = game; // untuk ujian / debug

@@ -88,3 +88,5 @@ input:focus,select:focus{border-color:#ff3d7f}
 body.touch #minimap{left:auto;right:24px;top:150px;bottom:auto;width:160px;height:160px}
 body.touch #speedo{bottom:180px}
 body.touch #crosshair{display:none}
+.btn.install{background:linear-gradient(90deg,#2d6cdf,#3dc1ff)}
+#installHelp{font-size:12px;opacity:.9;background:#1b1b28;padding:8px 10px;border-radius:8px}
