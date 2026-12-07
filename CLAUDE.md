@@ -14,6 +14,12 @@ Parameter URL untuk debug/ujian:
 - `?auto=solo|host|join&room=TEST&name=X` (mula terus tanpa menu)
 - `?net=local` (BroadcastChannel antara tab, tanpa internet)
 
+## Hosting (cPanel)
+- Live: https://gamekota.unisoc.cc (folder `public_html/gamekota.unisoc.cc`, home `/home2/unisoccc`).
+- Repo di-clone dalam cPanel Git Version Control ke `/home2/unisoccc/repositories/kota-liar`.
+- Cara update: push ke GitHub → cPanel Git → Manage → Pull or Deploy → **Update from Remote** → **Deploy HEAD Commit** (ikut `.cpanel.yml`).
+- Salinan tempatan di laptop pengguna: `D:\Games Claude`.
+
 ## Struktur
 Lihat `docs/BLUEPRINT.md` bahagian 2. Fail penting:
 - `js/main.js`: kelas Game, state machine, logik kereta naik/turun, lumba, sync rangkaian

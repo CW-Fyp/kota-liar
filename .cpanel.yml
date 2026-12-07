@@ -1,0 +1,7 @@
+---
+# Deploy automatik dalam cPanel (Git Version Control > Manage > Pull or Deploy > Deploy HEAD Commit)
+# Salin fail game sahaja (tanpa tests/docs) ke folder subdomain.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home2/unisoccc/public_html/gamekota.unisoc.cc/
+    - /bin/cp -R index.html .htaccess css js assets vendor $DEPLOYPATH
