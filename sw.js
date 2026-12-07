@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
       const res = await fetch(e.request); if (res.ok) cache.put(e.request, res.clone()); return res;
     }
     try { // rangkaian dulu (sentiasa semak semula, elak JS lama dari cache HTTP), cache sebagai sandaran
-      const res = await fetch(e.request, { cache: 'no-cache' }); if (res.ok) cache.put(e.request, res.clone()); return res;
+      const res = await fetch(e.request.url, { cache: 'no-cache' }); if (res.ok) cache.put(e.request, res.clone()); return res;
     } catch { return (await cache.match(e.request)) || Response.error(); }
   })());
 });
