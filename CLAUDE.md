@@ -17,7 +17,8 @@ Parameter URL untuk debug/ujian:
 ## Hosting (cPanel)
 - Live: https://gamekota.unisoc.cc (folder `public_html/gamekota.unisoc.cc`).
 - Repo di-clone dalam cPanel Git Version Control ke `~/repositories/kota-liar`.
-- Cara update: push ke GitHub → cPanel Git → Manage → Pull or Deploy → **Update from Remote** → **Deploy HEAD Commit** (ikut `.cpanel.yml`).
+- **Auto-deploy:** cron cPanel `*/10 * * * *` jalankan `~/kota-liar-autodeploy.sh` (hanya di pelayan; salinan di laptop `server/`). Ia `git fetch` + salin fail jika `main` berubah, log di `~/kota-liar-autodeploy.log`. Jadi: push ke `main` = live dalam ≤10 minit, laptop tak perlu hidup.
+- Deploy manual (jika perlu): cPanel Git → Manage → Pull or Deploy → Update from Remote → Deploy HEAD Commit (ikut `.cpanel.yml`).
 - Salinan tempatan di laptop pengguna: `D:\Games Claude`.
 - **ARAHAN PENGGUNA:** setiap perubahan mesti dikemas kini SERENTAK ke GitHub dan cPanel (push + deploy), dan ke `D:\Games Claude`.
 - **ARAHAN PENGGUNA:** JANGAN letak API key, kata laluan, `.htaccess` atau fail sulit dalam GitHub. `.htaccess` dan `api/config.php` hanya wujud di pelayan (lihat `.gitignore`). Contoh tanpa rahsia: `api/config.sample.php`.
@@ -68,5 +69,4 @@ Lihat `docs/BLUEPRINT.md` bahagian 2. Fail penting:
 - Trafik, polis AI & pejalan kaki berbeza bagi setiap pemain (tak di-sync).
 - Semua kereta garaj guna model 3D yang sama (beza prestasi & cat sahaja).
 - Duit dikira di pelayar pemain (P2P), pelayan hanya hadkan kadar. Untuk game kawan-kawan memadai.
-- Deploy ke cPanel perlukan laptop pengguna hidup (sesi cPanel dalam browser laptop). Cadangan: cron job cPanel auto-pull.
 - FPS sebenar belum diukur pada GPU sebenar (persekitaran ujian guna CPU SwiftShader ≈20 FPS).

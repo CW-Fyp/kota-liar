@@ -5,3 +5,4 @@ api/config.php
 .env*
 *.sqlite
 *.log
+server/
