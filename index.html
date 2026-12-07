@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kota Liar Online</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- BOOT / LOADING -->
+<div id="boot" class="screen">
+  <div class="brand">KOTA <span>LIAR</span></div>
+  <div class="sub">ONLINE</div>
+  <div class="bar"><div id="bootBar"></div></div>
+  <div id="bootText">Memuatkan...</div>
+</div>
+
+<!-- MAIN MENU -->
+<div id="menu" class="screen hidden">
+  <div class="menu-wrap">
+    <div class="brand small">KOTA <span>LIAR</span></div>
+    <div class="sub">Main dunia terbuka bersama kawan-kawan</div>
+    <div class="panel">
+      <label>Nama pemain <input id="inName" maxlength="14" placeholder="Nama awak"></label>
+      <div class="row">
+        <label>Watak
+          <select id="inModel"><option value="soldier">Askar</option><option value="xbot">Robot</option></select>
+        </label>
+        <label>Warna kereta <input id="inColor" type="color" value="#c0392b"></label>
+      </div>
+      <label>Kualiti grafik
+        <select id="inQuality">
+          <option value="low">Rendah (laptop lama)</option>
+          <option value="medium">Sederhana</option>
+          <option value="high" selected>Tinggi (kad grafik)</option>
+        </select>
+      </label>
+      <button id="btnSolo" class="btn primary">MAIN SOLO</button>
+      <div class="row">
+        <button id="btnHost" class="btn">BUKA BILIK (HOST)</button>
+        <div class="join">
+          <input id="inRoom" maxlength="6" placeholder="KOD" style="text-transform:uppercase">
+          <button id="btnJoin" class="btn">SERTAI</button>
+        </div>
+      </div>
+      <div id="menuMsg" class="msg"></div>
+    </div>
+    <div class="help">
+      <b>Kawalan:</b> WASD gerak · Shift lari · Space lompat / brek tangan · F naik/turun kereta ·
+      Tetikus pandang · H hon · L lampu · R pulih kereta · T chat · Tab senarai pemain · Esc jeda
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="money">RM 0</div>
+  <div id="room" class="hidden"></div>
+  <div id="clock">12:00</div>
+  <canvas id="minimap" width="220" height="220"></canvas>
+  <div id="speedo" class="hidden"><span id="speedVal">0</span><small>km/j</small></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="toast"></div>
+  <div id="raceBox" class="hidden"></div>
+  <div id="bigText" class="hidden"></div>
+  <div id="chatLog"></div>
+  <input id="chatInput" class="hidden" maxlength="120" placeholder="Tulis mesej, Enter untuk hantar">
+  <div id="players" class="hidden"></div>
+  <div id="crosshair"></div>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="screen dim hidden">
+  <div class="panel">
+    <h2>JEDA</h2>
+    <button id="btnResume" class="btn primary">SAMBUNG</button>
+    <button id="btnRace" class="btn">MULA LUMBA</button>
+    <label>Sensitiviti tetikus <input id="inSens" type="range" min="0.5" max="3" step="0.1" value="1.4"></label>
+    <label>Bunyi <input id="inVol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+    <label>Masa hari <input id="inTime" type="range" min="0" max="24" step="0.25" value="17"></label>
+    <button id="btnQuit" class="btn danger">KELUAR KE MENU</button>
+  </div>
+</div>
+
+<!-- RESULTS (MISSION_COMPLETE) -->
+<div id="results" class="screen dim hidden">
+  <div class="panel">
+    <h2>KEPUTUSAN LUMBA</h2>
+    <div id="resultsList"></div>
+    <button id="btnResultsOk" class="btn primary">TERUSKAN</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

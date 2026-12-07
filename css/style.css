@@ -1,0 +1,50 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#fff;user-select:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20}
+.dim{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+#boot{background:radial-gradient(ellipse at 50% 30%,#2b1b3d 0%,#07070c 70%)}
+.brand{font-size:84px;font-weight:900;letter-spacing:6px;font-style:italic;text-shadow:0 6px 0 #000,0 0 40px rgba(255,80,140,.35)}
+.brand span{color:#ff3d7f}
+.brand.small{font-size:60px}
+.sub{letter-spacing:8px;opacity:.75;margin-bottom:28px}
+.bar{width:360px;height:6px;background:#222;border-radius:3px;overflow:hidden}
+#bootBar{height:100%;width:0;background:linear-gradient(90deg,#ff3d7f,#ffb347);transition:width .2s}
+#bootText{margin-top:12px;opacity:.7;font-size:14px}
+#menu{background:linear-gradient(180deg,rgba(5,5,12,.25),rgba(5,5,12,.85))}
+.menu-wrap{display:flex;flex-direction:column;align-items:center}
+.panel{background:rgba(12,12,20,.82);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:22px 24px;width:440px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.panel h2{text-align:center;letter-spacing:4px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;opacity:.9;flex:1}
+input,select{background:#1b1b28;border:1px solid #333;color:#fff;border-radius:8px;padding:9px 10px;font-size:15px;outline:none}
+input[type=color]{padding:2px;height:40px}
+input:focus,select:focus{border-color:#ff3d7f}
+.row{display:flex;gap:10px;align-items:flex-end}
+.join{display:flex;gap:6px;flex:1}
+.join input{width:90px;text-align:center;letter-spacing:3px}
+.btn{background:#26263a;border:none;color:#fff;font-weight:700;letter-spacing:1px;padding:12px;border-radius:9px;cursor:pointer;font-size:14px;flex:1;transition:transform .08s,background .15s}
+.btn:hover{background:#34344f}.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(90deg,#ff3d7f,#ff7a59)}
+.btn.danger{background:#5a1f2b}
+.msg{min-height:18px;font-size:13px;color:#ffb347;text-align:center}
+.help{margin-top:16px;max-width:620px;text-align:center;font-size:12px;opacity:.7;line-height:1.6}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#money{position:absolute;top:18px;right:24px;font-size:34px;font-weight:900;color:#7dff8a;text-shadow:0 3px 0 #000,0 0 12px rgba(0,0,0,.6);font-style:italic}
+#room{position:absolute;top:62px;right:24px;font-size:14px;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:6px}
+#clock{position:absolute;top:22px;left:24px;font-size:20px;font-weight:700;text-shadow:0 2px 0 #000}
+#minimap{position:absolute;left:24px;bottom:24px;border-radius:50%;border:3px solid rgba(255,255,255,.8);box-shadow:0 6px 20px rgba(0,0,0,.6);background:#111}
+#speedo{position:absolute;right:30px;bottom:26px;font-size:64px;font-weight:900;font-style:italic;text-shadow:0 4px 0 #000}
+#speedo small{font-size:18px;margin-left:6px;opacity:.8}
+#prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 16px;border-radius:8px;font-size:15px}
+#toast{position:absolute;left:50%;top:90px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
+.toast{background:rgba(0,0,0,.7);padding:8px 16px;border-radius:8px;font-weight:600;animation:tin .25s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1}}
+#raceBox{position:absolute;top:110px;right:24px;background:rgba(0,0,0,.6);padding:10px 14px;border-radius:10px;font-size:16px;line-height:1.5;min-width:170px}
+#bigText{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-size:96px;font-weight:900;font-style:italic;color:#ffd24a;text-shadow:0 6px 0 #000,0 0 30px rgba(0,0,0,.7)}
+#chatLog{position:absolute;left:24px;bottom:270px;width:380px;display:flex;flex-direction:column;gap:3px;font-size:14px;text-shadow:0 1px 2px #000}
+#chatLog div{background:rgba(0,0,0,.35);padding:3px 8px;border-radius:5px;animation:tin .2s}
+#chatInput{position:absolute;left:24px;bottom:250px;width:380px;pointer-events:auto}
+#players{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);padding:18px 24px;border-radius:12px;min-width:320px;font-size:16px;line-height:1.8}
+#crosshair{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 3px #000}
+#resultsList{font-size:18px;line-height:1.9}
