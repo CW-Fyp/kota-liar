@@ -10,7 +10,7 @@ export const WEAPONS = {
 };
 const ORDER = ['fist', 'pistol', 'smg'];
 
-function gunMesh(kind) {
+export function gunMesh(kind) {
   const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x1b1d21, metalness: 0.7, roughness: 0.35 });
   const long = kind === 'smg' ? 0.34 : 0.2;
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.07, long), m); body.position.z = long / 2 - 0.03;
@@ -49,15 +49,24 @@ export class Combat {
     if (!this.owned.includes(kind)) return;
     this.cur = kind; const ch = this.g.player?.char; if (!ch) return;
     ch.hold(kind === 'fist' ? null : gunMesh(kind));
-    if (ch.held) { // saiz ikut skala tulang (rangka Mixamo berskala 0.01 → 100x)
-      const s = new THREE.Vector3(); ch.handBone.getWorldScale(s); const k = 1 / Math.max(1e-4, s.x);
-      ch.held.scale.setScalar(k); ch.held.position.set(0, 0.08 * k, 0.03 * k); ch.held.rotation.set(-Math.PI / 2, 0, 0);
-    }
   }
   cycle(dir) { const o = this.owned, i = o.indexOf(this.cur); this.equip(o[(i + dir + o.length) % o.length]); }
 
   // Semua sasaran yang boleh dipengsankan: pejalan kaki + pengawal misi
-  targets() { return [...this.g.peds.list, ...(this.g.story?.guards || [])]; }
+  targets() {
+    const out = [...this.g.peds.list, ...(this.g.story?.guards || [])];
+    // PvP: pemain lain yang berjalan kaki (tak dalam kereta / menumpang / tumpas)
+    if (this.g.save.settings.pvp !== false) for (const r of this.g.remotes?.values() || []) {
+      if (r.car || r.ride || r.passive || (r.ph ?? 100) <= 0 || !r.char.root.visible) continue;
+      out.push({ x: r.x, y: r.y, z: r.z, down: 0, remote: r });
+    }
+    return out;
+  }
+  // PvP: hantar kecederaan kepada pemain lain (penerima yang tolak/terima ikut tetapan PvP dia)
+  hitRemote(t, dmg) {
+    const r = t.remote; this.g.session?.send({ t: 'hit', target: r.info.id, pv: 1, dmg });
+    this.g.hud.toast(`Kena ${r.info.name}!`, 900); this.g.audio.beep(520, 0.05, 'square', 0.1);
+  }
   knock(t, fx, fz, power = 4) {
     if (t.down > 0) return false;
     t.vx = fx * power; t.vz = fz * power; t.down = t.guard ? 1e9 : 6; t.flee = 0;
@@ -77,6 +86,9 @@ export class Combat {
     if (I.hit('KeyQ') || I.hit('WheelDown')) this.cycle(1); if (I.hit('WheelUp')) this.cycle(-1);
     const w = WEAPONS[this.cur];
     g.rig.aiming = this.cur !== 'fist' && I.down('Mouse2');
+    // pose watak: bidik ke arah kamera (juga sekejap selepas menembak)
+    const ch = p.char; g.r.camera.getWorldDirection(ch.aimDir);
+    if (this.cur !== 'fist' && (g.rig.aiming || this.cool > -0.6)) { ch.aiming = true; p.yaw = Math.atan2(ch.aimDir.x, ch.aimDir.z); } else ch.aiming = false;
     const fire = this.cur === 'smg' ? I.down('Mouse0') : I.hit('Mouse0');
     if (!fire || this.cool > 0) return;
     this.cool = w.rate;
@@ -91,6 +103,7 @@ export class Combat {
     for (const t of this.targets()) {
       const dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz);
       if (d > 2.0 || (dx * fx + dz * fz) / (d || 1) < 0.5) continue;
+      if (t.remote) { this.hitRemote(t, 12); g.audio.crash(6); break; }
       if (!this.knock(t, fx, fz, 3)) continue;
       g.audio.crash(6);
       if (t.guard) { g.hud.toast('Pengawal pengsan!'); continue; }
@@ -123,9 +136,9 @@ export class Combat {
     if (wall < bd) { best = null; bd = wall; }
     hitPt = cam.position.clone().addScaledVector(this._d, bd);
     // kesan visual & bunyi
-    const tr = this.tracers[this.ti++ % this.tracers.length];
-    tr.l.geometry.setFromPoints([muzzle, hitPt]); tr.l.visible = true; tr.t = 0.08; tr.l.material.opacity = 1;
-    this.flash.position.copy(muzzle); this.flash.visible = true; this.ft = 0.05;
+    this.tracer(muzzle, hitPt);
+    const r2 = (v) => [+v.x.toFixed(1), +v.y.toFixed(1), +v.z.toFixed(1)];
+    g.session?.send({ t: 'fx', k: 'shot', a: r2(muzzle), b: r2(hitPt) });
     g.audio.beep(this.cur === 'smg' ? 260 : 180, 0.07, 'sawtooth', 0.22); g._shake = Math.max(g._shake || 0, 0.12);
     this.panic(p.x, p.z, 35);
     if (g.freeish && !g.story?.active?.noCops) g.wanted.crime(this.cur === 'smg' ? 1 : 0.5, 'Tembak di bandar', g.hud);
@@ -135,8 +148,49 @@ export class Combat {
       if (best.hits >= 8 && !best.disabled) { best.disabled = true; best.aggr = 0; best.v.health = 0; g.hud.toast('Kereta polis rosak!'); g.wanted.crime(1, 'Serang polis', g.hud); }
       return;
     }
+    if (best.remote) { this.hitRemote(best, this.cur === 'smg' ? 9 : 22); return; }
     const fx = this._d.x, fz = this._d.z, l = Math.hypot(fx, fz) || 1;
     if (this.knock(best, fx / l, fz / l, 2.5)) { if (best.guard) g.hud.toast('Pengawal tumbang!'); }
+  }
+
+  // garisan peluru + kilatan muncung (juga untuk tembakan musuh & pemain lain)
+  tracer(a, b) {
+    const tr = this.tracers[this.ti++ % this.tracers.length];
+    tr.l.geometry.setFromPoints([a, b]); tr.l.visible = true; tr.t = 0.08; tr.l.material.opacity = 1;
+    this.flash.position.copy(a); this.flash.visible = true; this.ft = 0.05;
+  }
+
+  // Musuh menembak pemain dari titik o (Vector3). acc = peluang kena asas, dmg = kecederaan.
+  enemyShot(o, acc, dmg, by) {
+    const g = this.g, p = g.player, pv = p.vehicle;
+    const tx = pv ? pv.x : p.x, ty = (pv ? pv.y : p.y) + 1.1, tz = pv ? pv.z : p.z;
+    const d = this._d.set(tx - o.x, ty - o.y, tz - o.z), dist = d.length(); d.normalize();
+    // tembok menghalang pandangan
+    if (g.city.col.raycast(o, d, dist) < dist - 0.5) return false;
+    const speed = pv ? Math.abs(pv.speed) : Math.hypot(p.vx, p.vz);
+    let chance = acc * Math.max(0.25, 1 - dist / 45) * (speed > 5 ? 0.55 : 1) * (g.rig.aiming ? 0.85 : 1);
+    const hit = Math.random() < chance;
+    const end = new THREE.Vector3(tx, ty, tz);
+    if (!hit) end.add(new THREE.Vector3((Math.random() - 0.5) * 3, (Math.random() - 0.3) * 1.5, (Math.random() - 0.5) * 3));
+    this.tracer(o.clone(), end);
+    g.audio.beep(150, 0.06, 'sawtooth', Math.max(0.04, 0.18 - dist / 300));
+    if (hit) g.vitals.hurt(dmg, by);
+    return true;
+  }
+
+  // Polis menembak bila 3+ bintang & dekat (unit kereta polis)
+  updateEnemies(dt) {
+    const g = this.g; if (!g.freeish || g.vitals.dead || g.ride) return;
+    if (Math.ceil(g.wanted.stars) < 3) return;
+    const p = g.player.vehicle || g.player;
+    for (const u of g.wanted.units) {
+      if (u.disabled) continue;
+      const d = Math.hypot(u.v.x - p.x, u.v.z - p.z);
+      u.shotT = (u.shotT ?? 1 + Math.random()) - dt;
+      if (d > 30 || u.shotT > 0) continue;
+      u.shotT = 0.9 + Math.random() * 0.9;
+      this.enemyShot(new THREE.Vector3(u.v.x, u.v.y + 1.4, u.v.z), 0.45, 7, 'Polis');
+    }
   }
 
   hudText() {

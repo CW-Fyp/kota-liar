@@ -16,6 +16,7 @@ const SETTINGS = [
   { key: 'invertY', label: 'Terbalikkan paksi Y', opts: [[false, 'Tidak'], [true, 'Ya']], desc: 'Tetikus ke atas = kamera ke bawah.' },
   { key: 'volume', label: 'Bunyi', min: 0, max: 1, step: 0.05, desc: 'Kekuatan bunyi enjin, hon, siren.' },
   { key: 'showFps', label: 'Papar FPS', opts: [[false, 'Tidak'], [true, 'Ya']], desc: 'Tunjuk bilangan bingkai sesaat di sebelah jam.' },
+  { key: 'pvp', label: 'PvP (tembak kawan)', opts: [[true, 'Hidup'], [false, 'Pasif']], desc: 'Pasif = pemain lain tak boleh cederakan awak, dan awak tak boleh serang mereka.' },
   { key: 'hour', label: 'Masa hari', min: 0, max: 23.75, step: 0.25, desc: 'Ubah masa dalam game (siang/malam).', live: true },
 ];
 
@@ -68,7 +69,7 @@ export class PauseMenu {
       ['Duit', 'RM ' + s.money.toLocaleString('ms-MY')], ['Misi cerita selesai', `${story.done || 0} / ${this.g.story?.total ?? 5}`],
       ['Lumba dimainkan', st.races || 0], ['Lumba dimenangi', st.wins || 0], ['Derby dimenangi', st.derby || 0],
       ['Polis vs Penjahat dimenangi', st.cnr || 0], ['Duit dikutip di jalan', 'RM ' + (st.cash || 0).toLocaleString('ms-MY')],
-      ['Kali ditangkap polis', st.busted || 0], ['Akaun', this.g.account.loggedIn ? this.g.account.api.profile.name : 'Tetamu (tidak log masuk)'],
+      ['Kali ditangkap polis', st.busted || 0], ['Kali tumpas', st.deaths || 0], ['Akaun', this.g.account.loggedIn ? this.g.account.api.profile.name : 'Tetamu (tidak log masuk)'],
     ];
     $('statsList').innerHTML = rows.map(([a, b]) => `<div class="pm-row">${esc(a)}<span>${esc(String(b))}</span></div>`).join('');
   }

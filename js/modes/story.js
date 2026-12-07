@@ -5,6 +5,7 @@ import { Character, makeNameTag } from '../entities/character.js';
 import { AIDriver } from '../entities/aiDriver.js';
 import { CITY } from '../config.js';
 import { writeSave } from '../core/save.js';
+import { gunMesh } from '../game/combat.js';
 import { esc } from '../ui/hud.js';
 
 const $ = (id) => document.getElementById(id);
@@ -101,7 +102,8 @@ export class Story {
       { name: 'Setup: Senjata', reward: 1500, noCops: true, steps: [
         say([JO, 'Ada gudang dekat barat daya. Geng Selatan simpan SMG dekat situ.'], [JO, 'Tiga pengawal. Pengsankan semua, ambil senjata. Tumbuk pun boleh, tembak lagi cepat.']),
         go('Pergi ke <b>gudang</b>', () => this.warehouse, 14),
-        act((st, g) => st.spawnGuards(g)),
+        say([JO, 'Hati-hati, pengawal tu ada pistol. Pakai vest ni dulu.']),
+        act((st, g) => { g.vitals.addArmor(100); g.hud.toast('+ Perisai badan penuh'); st.spawnGuards(g); }),
         until('Pengsankan <b>3 pengawal</b> (klik kiri)', (g, st) => st.guards.length && st.guards.every((x) => x.ko)),
         act((st, g) => { g.combat.give('smg', 120); g.combat.give('pistol', 24); g.hud.toast('Dapat SMG + pistol! (tekan 3)'); }),
         go('Bawa senjata ke <b>lokap rahsia</b>', () => this.lockup, 7),
@@ -176,7 +178,20 @@ export class Story {
     const p = this.g.player.pos;
     for (const q of this.guards) {
       if (q.ko) { q.ch.lie = Math.min(1, q.ch.lie + dt * 5); q.x += q.vx * dt; q.z += q.vz * dt; q.vx *= Math.exp(-4 * dt); q.vz *= Math.exp(-4 * dt); }
-      else q.yaw = Math.atan2(p.x - q.x, p.z - q.z); // pandang pemain
+      else {
+        q.yaw = Math.atan2(p.x - q.x, p.z - q.z); // pandang pemain
+        // pengawal bersenjata: bidik & tembak balik bila pemain dalam 30m
+        const d = Math.hypot(p.x - q.x, p.z - q.z), alert = d < 30 && !this.g.vitals.dead;
+        if (!q.gun) { q.gun = gunMesh('pistol'); q.ch.hold(q.gun); }
+        q.ch.aiming = alert; q.ch.aimDir.set(p.x - q.x, (p.y ?? 0) - (this.g.city.heightAt(q.x, q.z)), p.z - q.z).normalize();
+        q.shotT = (q.shotT ?? 1.5 + Math.random()) - dt;
+        if (alert && q.shotT <= 0) {
+          q.shotT = 1.0 + Math.random() * 0.8;
+          const y = this.g.city.heightAt(q.x, q.z) + 1.4;
+          this.g.combat.enemyShot(new THREE.Vector3(q.x + Math.sin(q.yaw) * 0.6, y, q.z + Math.cos(q.yaw) * 0.6), 0.5, 8, 'Pengawal');
+        }
+      }
+      if (q.ko && q.ch.aiming) { q.ch.aiming = false; q.ch.hold(null); }
       q.ch.root.position.set(q.x, this.g.city.heightAt(q.x, q.z), q.z); q.ch.root.rotation.y = q.yaw; q.ch.setState('idle'); q.ch.update(dt);
     }
   }

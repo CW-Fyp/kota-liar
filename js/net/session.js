@@ -2,7 +2,7 @@
 // host semak & sebar kepada yang lain (id pengirim ditetapkan oleh host, bukan klien).
 import { PeerHost, PeerClient, LocalHost, LocalClient } from './transport.js';
 
-const ALLOWED = new Set(['s', 'chat', 'carTake', 'carDrop', 'raceFinish', 'raceProg', 'hit', 'derbyOut', 'cnrEscaped']);
+const ALLOWED = new Set(['s', 'chat', 'carTake', 'carDrop', 'raceFinish', 'raceProg', 'hit', 'derbyOut', 'cnrEscaped', 'fx']);
 
 export class Session {
   constructor({ role, code, local, profile }) {

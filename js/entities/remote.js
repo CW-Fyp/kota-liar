@@ -5,6 +5,7 @@ import { NET } from '../config.js';
 import { angleDiff } from '../core/rng.js';
 import { applyFinish } from '../data/garage.js';
 import { makeLightBar, flashLightBar } from './aiDriver.js';
+import { gunMesh } from '../game/combat.js';
 
 export class RemotePlayer {
   constructor(scene, assets, factory, info) {
@@ -58,6 +59,12 @@ export class RemotePlayer {
       if (this.char.model) this.char.model.visible = true;
       this.char.root.position.set(this.x, this.y, this.z); this.char.root.rotation.y = this.yaw;
       this.char.setState(a.a || 'idle', a.a === 'run' ? 1 : 1.1);
+      // senjata & bidikan pemain lain
+      const wp = a.wp === 'pistol' || a.wp === 'smg' ? a.wp : null;
+      if (wp !== this.wp) { this.wp = wp; this.char.hold(wp ? gunMesh(wp) : null); }
+      this.char.aiming = !!(wp && a.am); this.char.aimDir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+      this.ph = a.ph ?? 100; this.passive = !!a.ps;
+      this.char.lie = this.ph <= 0 ? Math.min(1, this.char.lie + dt * 3) : Math.max(0, this.char.lie - dt * 3);
       this.char.update(dt);
     }
   }

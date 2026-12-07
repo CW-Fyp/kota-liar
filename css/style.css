@@ -156,3 +156,14 @@ body.desat #game{filter:grayscale(1) contrast(1.15) brightness(.85);transition:f
 #weapon{position:absolute;right:30px;bottom:150px;font-size:18px;font-weight:800;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:6px;text-shadow:0 2px 0 #000}
 #weapon:empty{display:none}
 #crosshair.aim{width:10px;height:10px;margin:-5px;background:none;border:2px solid #fff;box-shadow:0 0 3px #000}
+
+/* Nyawa & perisai (bawah peta mini, gaya GTA) */
+#vitals{position:absolute;left:24px;bottom:12px;width:280px;display:flex;gap:4px}
+#vitals .bar{height:7px;background:rgba(0,0,0,.6);flex:1;overflow:hidden}
+#vitals .bar i{display:block;height:100%;width:100%;transition:width .15s}
+#vitals .hp i{background:#4fc35b}#vitals .hp i.low{background:#e0413b;animation:blink 0.8s infinite}
+#vitals .ar i{background:#4aa3e8;width:0}
+@keyframes blink{50%{opacity:.45}}
+#minimap{bottom:26px}
+#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(190,0,0,.75) 100%)}
+body.touch #vitals{left:auto;right:24px;top:316px;bottom:auto;width:160px}

@@ -32,6 +32,7 @@ import { Account } from './game/account.js';
 import { PauseMenu } from './ui/pauseMenu.js';
 import { Story } from './modes/story.js';
 import { Combat } from './game/combat.js';
+import { Vitals } from './game/vitals.js';
 import { CARS, applyFinish } from './data/garage.js';
 import { makeRng } from './core/rng.js';
 
@@ -101,6 +102,7 @@ class Game {
     this.pause = new PauseMenu(this);
     this.story = new Story(this);
     this.combat = new Combat(this);
+    this.vitals = new Vitals(this);
     this._spawnParked();
     this._bindUi();
     this.account.init();
@@ -197,7 +199,7 @@ class Game {
     this.player = new Player(this.r.scene, this.assets, s, { x: sp.x + (idx % 3) * 1.5, z: sp.z + Math.floor(idx / 3) * 1.5 });
     this.player.y = this.city.heightAt(this.player.x, this.player.z);
     this.rig.yaw = 0;
-    this.combat.equip(this.combat.cur);
+    this.combat.equip(this.combat.cur); this.vitals.reset();
     if (this.session) {
       for (const p of this.session.players.values()) if (p.id !== this.session.id) this._addRemote(p);
       this._applyWorld(this.session.world);
@@ -246,7 +248,19 @@ class Game {
     s.on('derbyStart', (m) => this.beginDerby(m.delay, m.order));
     s.on('derbyOut', (m) => this._hostDerbyOut(m.id));
     s.on('derbyEnd', (m) => this.showDerbyResults(m.results));
-    s.on('hit', (m) => { if (m.target === s.id && this.mode === 'derby' && this.player?.vehicle) this._damage(Math.min(40, +m.imp || 0)); });
+    s.on('hit', (m) => {
+      if (m.target !== s.id) return;
+      if (m.pv) { // PvP: kena tembak/tumbuk pemain lain (hanya mod bebas & PvP hidup)
+        if (this.freeish && this.save.settings.pvp !== false && !this.ride) this.vitals.hurt(Math.min(30, Math.max(0, +m.dmg || 0)), s.players.get(m.id)?.name || 'Pemain', m.id);
+        return;
+      }
+      if (this.mode === 'derby' && this.player?.vehicle) this._damage(Math.min(40, +m.imp || 0));
+    });
+    s.on('fx', (m) => {
+      const ok = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
+      if (m.k === 'shot' && ok(m.a) && ok(m.b)) this.combat.tracer(new THREE.Vector3(...m.a), new THREE.Vector3(...m.b));
+      if (m.k === 'kill') { const v = s.players.get(m.id)?.name || '?', k = m.by === s.id ? 'Awak' : (s.players.get(m.by)?.name || '?'); this.hud.toast(`☠ ${k} tumpaskan ${v}`, 3500); if (m.by === s.id) { this.addMoney(100); this.hud.toast('+RM 100 (tumpaskan pemain)'); } }
+    });
     s.on('cnrStart', (m) => this.beginCnr(m));
     s.on('cnrCaught', (m) => this._cnrCaught(m.target));
     s.on('cnrEscaped', (m) => this._hostCnrEscaped(m.id));
@@ -458,7 +472,7 @@ class Game {
   // Tetapan grafik/kawalan dari menu jeda (TETAPAN)
   applySettings() {
     const st = this.save.settings;
-    st.resScale ??= 'auto'; st.shadows ??= true; st.bloom ??= true; st.fogMul ??= 1; st.fov ??= 62; st.invertY ??= false; st.showFps ??= false;
+    st.resScale ??= 'auto'; st.shadows ??= true; st.bloom ??= true; st.fogMul ??= 1; st.fov ??= 62; st.invertY ??= false; st.showFps ??= false; st.pvp ??= true;
     if (this.r.bloom) this.r.bloom.enabled = !!st.bloom;
     this.env.sun.castShadow = !!st.shadows && this.r.q.shadows;
     this.env.fogMul = st.fogMul;
@@ -685,7 +699,7 @@ class Game {
     this.hud.players([...(this.session ? this.session.players.values() : [{ id: 'solo', name: this.save.name }])].map((x) => ({ ...x, self: x.id === myId, w: x.id === myId ? this.wanted.stars : this.remotes.get(x.id)?.wanted })), this.showPlayers && !!this.session);
 
     const frozen = (this.mode === 'race' && this.race.state === 'countdown') || (this.mode === 'derby' && this.derby.state === 'countdown') || (this.mode === 'cnr' && this.cnr && performance.now() < this.cnr.startAt);
-    const disabled = (this.mode === 'derby' && this.derbyOutMe) || (this.mode === 'cnr' && this.cnr?.status[myId] === 'caught');
+    const disabled = (this.mode === 'derby' && this.derbyOutMe) || (this.mode === 'cnr' && this.cnr?.status[myId] === 'caught') || this.vitals.dead;
     let prompt = null;
 
     if (this.ride) { // ---- menumpang kereta kawan ----
@@ -721,6 +735,8 @@ class Game {
     if (this.ride) p.char.root.visible = false;
     this.hud.prompt(prompt);
     this.story.update(dt);
+    this.combat.updateEnemies(dt);
+    this.vitals.update(dt);
 
     // ---- dunia hidup ----
     const pos = p.pos, myV = p.vehicle;
@@ -731,7 +747,11 @@ class Game {
     for (const pv of this.wanted.cars) threats.push(pv);
     for (const c of this.traffic.cars) threats.push({ x: c.x, z: c.z, vx: Math.sin(c.yaw) * c.speed, vz: Math.cos(c.yaw) * c.speed, speed: c.speed * 0.3 });
     this.peds.update(dt, threats, this.r.camera.position);
-    this.pickups.update(dt, pos, !!myV, (val) => { this.addMoney(val); this.save.stats.cash += val; this.hud.toast(`+RM ${val}`); this.audio.cash(); });
+    this.pickups.update(dt, pos, !!myV, (val, kind) => {
+      if (kind === 'hp') { if (this.vitals.hp >= 100) return false; this.vitals.heal(val); this.hud.toast('+ Nyawa'); this.audio.beep(880, 0.08); return; }
+      if (kind === 'ar') { if (this.vitals.armor >= 100) return false; this.vitals.addArmor(val); this.hud.toast('+ Perisai badan'); this.audio.beep(700, 0.08); return; }
+      this.addMoney(val); this.save.stats.cash += val; this.hud.toast(`+RM ${val}`); this.audio.cash();
+    });
     for (const r of this.remotes.values()) r.update(dt, this.env.night);
 
     // ---- polis & dikehendaki (hanya bila tiada mod) ----
@@ -790,6 +810,9 @@ class Game {
         if (myV && this.mode === 'derby') m.hp = Math.round(myV.health);
         if (this.wanted.stars > 0) m.w = Math.ceil(this.wanted.stars);
         if (this.ride) m.rd = this.ride;
+        if (!myV && this.combat.cur !== 'fist') { m.wp = this.combat.cur; if (p.char.aiming) m.am = 1; }
+        if (this.save.settings.pvp === false) m.ps = 1;
+        if (this.vitals.hp < 100) m.ph = Math.round(this.vitals.hp);
         this.session.send(m);
       }
     }
