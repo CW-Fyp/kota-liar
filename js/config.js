@@ -29,6 +29,7 @@ export const GAME = {
 
 export const QUALITY = {
   low:    { pixelRatio: 1,   shadows: false, shadowSize: 1024, bloom: false, smaa: false, water: false, antialias: true },
-  medium: { pixelRatio: 1,   shadows: true,  shadowSize: 2048, bloom: true,  smaa: true,  water: false, antialias: false },
-  high:   { pixelRatio: 1.5, shadows: true,  shadowSize: 4096, bloom: true,  smaa: true,  water: true,  antialias: false },
+  medium: { pixelRatio: 1,   shadows: true,  shadowSize: 1024, bloom: true,  smaa: false, water: false, antialias: true },
+  high:   { pixelRatio: 1.25, shadows: true, shadowSize: 2048, bloom: true,  smaa: true,  water: false, antialias: false },
+  ultra:  { pixelRatio: 1.5, shadows: true,  shadowSize: 4096, bloom: true,  smaa: true,  water: true,  antialias: false },
 };

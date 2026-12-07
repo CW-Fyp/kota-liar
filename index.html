@@ -2,9 +2,13 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Kota Liar Online</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07070c">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
 {
@@ -31,34 +35,54 @@
   <div class="menu-wrap">
     <div class="brand small">KOTA <span>LIAR</span></div>
     <div class="sub">Main dunia terbuka bersama kawan-kawan</div>
-    <div class="panel">
-      <label>Nama pemain <input id="inName" maxlength="14" placeholder="Nama awak"></label>
-      <div class="row">
-        <label>Watak
-          <select id="inModel"><option value="soldier">Askar</option><option value="xbot">Robot</option></select>
-        </label>
-        <label>Warna kereta <input id="inColor" type="color" value="#c0392b"></label>
-      </div>
-      <label>Kualiti grafik
-        <select id="inQuality">
-          <option value="low">Rendah (laptop lama)</option>
-          <option value="medium">Sederhana</option>
-          <option value="high" selected>Tinggi (kad grafik)</option>
-        </select>
-      </label>
-      <button id="btnSolo" class="btn primary">MAIN SOLO</button>
-      <div class="row">
-        <button id="btnHost" class="btn">BUKA BILIK (HOST)</button>
-        <div class="join">
-          <input id="inRoom" maxlength="6" placeholder="KOD" style="text-transform:uppercase">
-          <button id="btnJoin" class="btn">SERTAI</button>
+    <div class="menu-cols">
+      <div class="panel">
+        <label>Nama dalam game <input id="inName" maxlength="14" placeholder="Nama awak"></label>
+        <div class="row">
+          <label>Watak
+            <select id="inModel"><option value="soldier">Askar</option><option value="xbot">Robot</option></select>
+          </label>
+          <label>Warna kereta <input id="inColor" type="color" value="#c0392b"></label>
         </div>
+        <label>Kualiti grafik
+          <select id="inQuality">
+            <option value="low">Rendah (laptop lama / iPad lama)</option>
+            <option value="medium">Sederhana (iPad)</option>
+            <option value="high" selected>Tinggi (kad grafik)</option>
+            <option value="ultra">Ultra (RTX, pantulan air)</option>
+          </select>
+        </label>
+        <button id="btnSolo" class="btn primary">MAIN SOLO</button>
+        <button id="btnInstall" class="btn hidden">⬇ PASANG SEBAGAI APP DESKTOP</button>
+        <div class="row">
+          <button id="btnHost" class="btn">BUKA BILIK (HOST)</button>
+          <div class="join">
+            <input id="inRoom" maxlength="6" placeholder="KOD" style="text-transform:uppercase">
+            <button id="btnJoin" class="btn">SERTAI</button>
+          </div>
+        </div>
+        <div id="menuMsg" class="msg"></div>
       </div>
-      <div id="menuMsg" class="msg"></div>
+      <div class="panel side">
+        <h3>AKAUN</h3>
+        <div id="accOut">
+          <input id="accName" maxlength="14" placeholder="Nama akaun (3-14)" autocomplete="username">
+          <input id="accPass" type="password" maxlength="72" placeholder="Kata laluan (min 6)" autocomplete="current-password">
+          <div class="row"><button id="btnLogin" class="btn">LOG MASUK</button><button id="btnRegister" class="btn">DAFTAR</button></div>
+          <div class="hint">Tanpa akaun pun boleh main. Akaun simpan duit, garaj & kedudukan leaderboard.</div>
+        </div>
+        <div id="accIn" class="hidden">
+          <div id="accWho"></div>
+          <button id="btnLogout" class="btn small">LOG KELUAR</button>
+        </div>
+        <div id="accMsg" class="msg"></div>
+        <button id="btnGarage" class="btn">🚗 GARAJ</button>
+        <button id="btnBoard" class="btn">🏆 LEADERBOARD</button>
+      </div>
     </div>
     <div class="help">
-      <b>Kawalan:</b> WASD gerak · Shift lari · Space lompat / brek tangan · F naik/turun kereta ·
-      Tetikus pandang · H hon · L lampu · R pulih kereta · T chat · Tab senarai pemain · Esc jeda
+      <b>Kawalan:</b> WASD gerak · Shift lari · Space lompat / brek tangan · F naik/turun kereta · G tumpang kereta kawan ·
+      K panggil kereta garaj · Tetikus pandang · H hon · L lampu · R pulih kereta · T chat · Tab pemain · Esc jeda
     </div>
   </div>
 </div>
@@ -66,10 +90,12 @@
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div id="money">RM 0</div>
+  <div id="stars"></div>
   <div id="room" class="hidden"></div>
   <div id="clock">12:00</div>
   <canvas id="minimap" width="220" height="220"></canvas>
   <div id="speedo" class="hidden"><span id="speedVal">0</span><small>km/j</small></div>
+  <div id="health" class="hidden"><div id="healthFill"></div><span>KERETA</span></div>
   <div id="prompt" class="hidden"></div>
   <div id="toast"></div>
   <div id="raceBox" class="hidden"></div>
@@ -85,7 +111,13 @@
   <div class="panel">
     <h2>JEDA</h2>
     <button id="btnResume" class="btn primary">SAMBUNG</button>
-    <button id="btnRace" class="btn">MULA LUMBA</button>
+    <div class="modeHead">MOD PERMAINAN <small id="modeNote"></small></div>
+    <div class="row">
+      <button id="btnRace" class="btn">🏁 LUMBA</button>
+      <button id="btnDerby" class="btn">💥 DERBY</button>
+    </div>
+    <button id="btnCnr" class="btn">🚓 POLIS vs PENJAHAT</button>
+    <button id="btnGarage2" class="btn">🚗 GARAJ</button>
     <label>Sensitiviti tetikus <input id="inSens" type="range" min="0.5" max="3" step="0.1" value="1.4"></label>
     <label>Bunyi <input id="inVol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
     <label>Masa hari <input id="inTime" type="range" min="0" max="24" step="0.25" value="17"></label>
@@ -93,12 +125,40 @@
   </div>
 </div>
 
-<!-- RESULTS (MISSION_COMPLETE) -->
+<!-- KEPUTUSAN / TERTANGKAP (MISSION_COMPLETE / GAME_OVER) -->
 <div id="results" class="screen dim hidden">
   <div class="panel">
-    <h2>KEPUTUSAN LUMBA</h2>
+    <h2 id="resultsTitle">KEPUTUSAN</h2>
     <div id="resultsList"></div>
     <button id="btnResultsOk" class="btn primary">TERUSKAN</button>
+  </div>
+</div>
+
+<!-- GARAJ -->
+<div id="garage" class="screen dim hidden">
+  <div class="panel wide">
+    <h2>GARAJ</h2>
+    <div id="garageMoney" class="center"></div>
+    <div class="gsec">KERETA</div><div id="garageCars" class="cards"></div>
+    <div class="gsec">CAT</div><div id="garageFinish" class="cards"></div>
+    <label>Warna <input id="garageColor" type="color" value="#c0392b"></label>
+    <div id="garageMsg" class="msg"></div>
+    <div class="row"><button id="btnGarageSave" class="btn primary">GUNA PILIHAN</button><button id="btnGarageClose" class="btn">TUTUP</button></div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="board" class="screen dim hidden">
+  <div class="panel wide">
+    <h2>LEADERBOARD</h2>
+    <div class="row tabs">
+      <button class="btn small" data-by="money">💰 Duit</button>
+      <button class="btn small" data-by="wins">🏁 Lumba</button>
+      <button class="btn small" data-by="derby">💥 Derby</button>
+      <button class="btn small" data-by="cnr">🚓 Polis/Penjahat</button>
+    </div>
+    <div id="boardList"></div>
+    <button id="btnBoardClose" class="btn">TUTUP</button>
   </div>
 </div>
 

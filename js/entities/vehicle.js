@@ -10,6 +10,8 @@ export class Vehicle {
     this.wheelSpin = 0; this.roll = 0; this.pitch = 0;
     this.lightsOn = false; this.braking = false;
     this.radius = 1.15;
+    this.health = 100;   // untuk mod Derby
+    this.tune = { accel: 1, top: 1, grip: 1, steer: 1 }; // naik taraf dari garaj
   }
   get speed() { return Math.hypot(this.vx, this.vz); }
 
@@ -17,9 +19,9 @@ export class Vehicle {
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
     const lx = Math.cos(this.yaw), lz = -Math.sin(this.yaw);
     let vF = this.vx * fx + this.vz * fz, vL = this.vx * lx + this.vz * lz;
-    const MAX = 52, REV = -12;
+    const T = this.tune, MAX = 52 * T.top, REV = -12;
     this.braking = false;
-    if (c.throttle > 0) vF += c.throttle * 15 * (1 - clamp(vF / MAX, 0, 1)) * dt;
+    if (c.throttle > 0) vF += c.throttle * 15 * T.accel * (1 - clamp(vF / MAX, 0, 1)) * dt;
     if (c.brake > 0) {
       if (vF > 0.8) { vF -= 19 * dt; this.braking = true; }
       else vF = Math.max(REV, vF - 8 * dt);
@@ -30,7 +32,7 @@ export class Vehicle {
     if (c.handbrake) { vF -= Math.sign(vF) * Math.min(Math.abs(vF), 7 * dt); this.braking = true; }
 
     // stereng: sudut maksimum berkurang pada laju tinggi supaya stabil
-    const maxSteer = 0.6 / (1 + Math.abs(vF) / 20);
+    const maxSteer = 0.6 * T.steer / (1 + Math.abs(vF) / 20);
     this.steer = damp(this.steer, c.steer * maxSteer, 8, dt);
     let yawRate = (vF / 2.7) * Math.tan(this.steer);
     if (c.handbrake && Math.abs(vF) > 6) yawRate *= 1.5;
@@ -38,7 +40,7 @@ export class Vehicle {
     this.yaw += yawRate * dt;
 
     // cengkaman tayar: hapuskan gelinciran sisi (kurang semasa brek tangan = drift)
-    const grip = c.handbrake ? 1.6 : 8.5;
+    const grip = (c.handbrake ? 1.6 : 8.5) * T.grip;
     vL *= Math.exp(-grip * dt);
     const nfx = Math.sin(this.yaw), nfz = Math.cos(this.yaw), nlx = Math.cos(this.yaw), nlz = -Math.sin(this.yaw);
     this.vx = nfx * vF + nlx * vL; this.vz = nfz * vF + nlz * vL;

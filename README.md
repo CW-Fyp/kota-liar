@@ -11,7 +11,15 @@ Game dunia terbuka 3D gaya GTA yang dimainkan dalam browser. Pandu kereta, kutip
 ## Main dengan kawan
 1. Seorang tekan **BUKA BILIK (HOST)**. Kod 4 huruf akan keluar di penjuru kanan atas.
 2. Kawan-kawan masukkan kod tu, kemudian tekan **SERTAI** (maksimum 6 pemain).
-3. Host boleh mula lumba: **Esc → MULA LUMBA**.
+3. Host boleh mula mod: **Esc → LUMBA / DERBY / POLIS vs PENJAHAT**.
+
+## Akaun, garaj & leaderboard
+Daftar di menu (bahagian AKAUN). Duit disimpan dalam database, boleh beli kereta & cat di GARAJ, dan nama awak keluar di LEADERBOARD.
+
+## iPad & app desktop
+- iPad: kawalan sentuh muncul automatik (kayu bedik kiri, butang kanan, seret skrin untuk kamera).
+- Laptop/PC: tekan **PASANG SEBAGAI APP DESKTOP** di menu (Chrome/Edge) untuk ikon desktop & tetingkap sendiri.
+- Laptop 2 GPU: Windows Settings → System → Display → Graphics → Chrome/Edge → **High performance**.
 
 ## Kawalan
 | Kekunci | Fungsi |
@@ -20,6 +28,8 @@ Game dunia terbuka 3D gaya GTA yang dimainkan dalam browser. Pandu kereta, kutip
 | Shift | Lari laju |
 | Space | Lompat / brek tangan (drift) |
 | F | Naik / turun kereta |
+| G | Tumpang kereta kawan |
+| K | Panggil kereta dari garaj |
 | Tetikus | Pusing kamera (klik skrin dulu) |
 | H | Hon |
 | L | Lampu kereta |

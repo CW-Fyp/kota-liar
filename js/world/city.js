@@ -55,6 +55,7 @@ export class City {
     this._markings();
     this._trees();
     this._lamps();
+    this._arenaBuild();
     this._graph();
     this._bounds();
   }
@@ -63,6 +64,9 @@ export class City {
   roadLine(k) { return -HALF + k * PITCH; }
   _layout() {
     const r = this.rng;
+    // Arena Derby di utara pulau (luar bandar), berpagar penuh
+    this.arena = { x0: -58, x1: 58, z0: HALF + 18, z1: ISLAND - 8 };
+    this.arena.cx = 0; this.arena.cz = (this.arena.z0 + this.arena.z1) / 2;
     const parks = new Set(['1,5', '5,1', '3,3', '6,4', '0,2']);
     for (let i = 0; i < GRID; i++) for (let j = 0; j < GRID; j++) {
       const x0 = this.roadLine(i) + ROAD_W / 2, x1 = this.roadLine(i + 1) - ROAD_W / 2;
@@ -255,6 +259,7 @@ export class City {
       const a = r() * Math.PI * 2, d = r.range(HALF + 18, ISLAND - 8);
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (Math.abs(x) < HALF + 12 && Math.abs(z) < HALF + 12) continue;
+      if (x > this.arena.x0 - 6 && x < this.arena.x1 + 6 && z > this.arena.z0 - 6) continue;
       spots.push([Math.max(-ISLAND + 6, Math.min(ISLAND - 6, x)), Math.max(-ISLAND + 6, Math.min(ISLAND - 6, z)), r.range(1, 1.6)]);
     }
     const trunkG = new THREE.CylinderGeometry(0.18, 0.3, 3.2, 10); trunkG.translate(0, 1.6, 0);
@@ -317,6 +322,24 @@ export class City {
     });
     poleMesh.castShadow = true; this.group.add(poleMesh, head, pool);
     this.lampHead = headMat; this.lampPool = poolMat;
+  }
+
+  // ---------- ARENA DERBY ----------
+  _arenaBuild() {
+    const a = this.arena, T = this.T;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(a.x1 - a.x0, a.z1 - a.z0), new THREE.MeshStandardMaterial({ map: T.asphalt.clone(), roughness: 0.9, color: 0xcfcfcf }));
+    floor.material.map.repeat.set((a.x1 - a.x0) / 10, (a.z1 - a.z0) / 10); floor.material.map.needsUpdate = true;
+    floor.rotation.x = -Math.PI / 2; floor.position.set(a.cx, 0.02, a.cz); floor.receiveShadow = true; this.group.add(floor);
+    // pagar konkrit + jalur merah putih
+    const b = new GeoBuilder(), stripe = new GeoBuilder(), w = 1.2, h = 1.6;
+    const walls = [[a.x0 - w, a.z0 - w, a.x1 + w, a.z0], [a.x0 - w, a.z1, a.x1 + w, a.z1 + w], [a.x0 - w, a.z0, a.x0, a.z1], [a.x1, a.z0, a.x1 + w, a.z1]];
+    for (const [x0, z0, x1, z1] of walls) { b.box(x0, 0, z0, x1, h, z1, 4, true); stripe.box(x0 - 0.02, h, z0 - 0.02, x1 + 0.02, h + 0.25, z1 + 0.02, 2, true); this.col.addBox(x0, z0, x1, z1, 3); }
+    const wm = new THREE.Mesh(b.build(), new THREE.MeshStandardMaterial({ map: T.pavement, color: 0xb9b5ad, roughness: 0.85 }));
+    const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d');
+    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#d62828'; g.fillRect(i * 32, 0, 32, 32); }
+    const st = new THREE.CanvasTexture(c); st.wrapS = st.wrapT = THREE.RepeatWrapping; st.colorSpace = THREE.SRGBColorSpace;
+    const sm = new THREE.Mesh(stripe.build(), new THREE.MeshStandardMaterial({ map: st, roughness: 0.6 }));
+    wm.castShadow = wm.receiveShadow = true; sm.castShadow = true; this.group.add(wm, sm);
   }
 
   setNight(n) {

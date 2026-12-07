@@ -22,6 +22,8 @@ export class Character {
           if (tint && o.material) { o.material = o.material.clone(); if (!/Joints/i.test(o.material.name)) o.material.color.set(tint); }
         }
       });
+      // Model Mixamo asal menghadap -Z; game guna +Z sebagai hadapan, jadi pusing 180°
+      m.rotation.y = Math.PI;
       this.root.add(m); this.model = m;
       this.mixer = new THREE.AnimationMixer(m);
       for (const k of ['idle', 'walk', 'run']) {

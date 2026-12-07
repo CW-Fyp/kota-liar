@@ -48,3 +48,43 @@ input:focus,select:focus{border-color:#ff3d7f}
 #players{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);padding:18px 24px;border-radius:12px;min-width:320px;font-size:16px;line-height:1.8}
 #crosshair{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 3px #000}
 #resultsList{font-size:18px;line-height:1.9}
+/* ---- M2/M3 ---- */
+.menu-cols{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap;justify-content:center}
+.panel.side{width:300px}
+.panel h3{letter-spacing:3px;font-size:15px;opacity:.85}
+.panel.wide{width:min(760px,94vw);max-height:90vh;overflow:auto}
+.btn.small{padding:8px 10px;font-size:12px}
+.hint{font-size:11px;opacity:.6;line-height:1.4}
+#accWho{font-size:15px;line-height:1.6}
+#accWho b{color:#7dff8a}
+.modeHead{font-size:12px;letter-spacing:2px;opacity:.7;margin-top:4px}
+.modeHead small{letter-spacing:0;opacity:.8;margin-left:6px}
+.center{text-align:center}
+#garageMoney{font-size:22px;font-weight:800;color:#7dff8a}
+.gsec{font-size:12px;letter-spacing:3px;opacity:.7}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.card{background:#1b1b28;border:2px solid #2c2c40;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;line-height:1.4;transition:border-color .15s}
+.card b{font-size:14px}.card .p{color:#ffd24a;font-weight:700}.card .own{color:#7dff8a;font-weight:700}
+.card.sel{border-color:#ff3d7f;background:#2a1b2a}.card.lock{opacity:.55}
+.card .st{font-size:11px;opacity:.7}
+#boardList table{width:100%;border-collapse:collapse;font-size:15px}
+#boardList td,#boardList th{padding:6px 8px;border-bottom:1px solid #2c2c40;text-align:left}
+#boardList tr.me td{color:#7dff8a}
+.tabs .btn.on{background:#ff3d7f}
+#stars{position:absolute;top:64px;right:24px;font-size:30px;letter-spacing:2px;color:#ffd24a;text-shadow:0 2px 0 #000}
+#stars.flash{animation:fl .5s steps(2) infinite}
+@keyframes fl{50%{opacity:.25}}
+#room{top:104px}
+#health{position:absolute;right:30px;bottom:110px;width:220px;height:14px;background:rgba(0,0,0,.6);border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+#healthFill{height:100%;width:100%;background:linear-gradient(90deg,#ff3d3d,#ffd24a,#5dff7a);transition:width .2s}
+#health span{position:absolute;inset:0;font-size:10px;font-weight:800;letter-spacing:2px;text-align:center;line-height:14px}
+/* kawalan sentuh (iPad) */
+#touch{display:none;position:fixed;inset:0;pointer-events:none;z-index:15}
+#touch .stick{position:absolute;left:40px;bottom:40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#touch .knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(255,255,255,.55)}
+#touch .tbtns{position:absolute;right:20px;bottom:20px;display:grid;grid-template-columns:repeat(4,70px);gap:10px;pointer-events:auto}
+#touch button{height:64px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:20px;font-weight:800;touch-action:none}
+#touch button small{font-size:9px;font-weight:600;opacity:.85}
+body.touch #minimap{left:auto;right:24px;top:150px;bottom:auto;width:160px;height:160px}
+body.touch #speedo{bottom:180px}
+body.touch #crosshair{display:none}

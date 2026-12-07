@@ -3,6 +3,8 @@
 import { Character, makeNameTag } from './character.js';
 import { NET } from '../config.js';
 import { angleDiff } from '../core/rng.js';
+import { applyFinish } from '../data/garage.js';
+import { makeLightBar, flashLightBar } from './aiDriver.js';
 
 export class RemotePlayer {
   constructor(scene, assets, factory, info) {
@@ -32,7 +34,14 @@ export class RemotePlayer {
 
     // dalam kereta?
     const carInfo = a.c;
-    if (carInfo && this.carId !== carInfo.id) { this._dropCar(); this.car = this.factory.createFull(carInfo.col); this.scene.add(this.car.group); this.carId = carInfo.id; }
+    if (carInfo && this.carId !== carInfo.id) {
+      this._dropCar(); this.car = this.factory.createFull(carInfo.col); this.scene.add(this.car.group); this.carId = carInfo.id;
+      if (carInfo.f) applyFinish(this.car.paintMat, carInfo.f);
+    }
+    // lampu polis (mod Polis vs Penjahat)
+    if (this.car && carInfo?.pb && !this.bar) { this.bar = makeLightBar(); this.car.group.children[0].add(this.bar); }
+    if (this.bar) flashLightBar(this.bar, performance.now() / 1000);
+    this.hp = a.hp ?? 100; this.wanted = a.w || 0; this.ride = a.rd || null; this.role = a.ro || null;
     if (!carInfo && this.car) this._dropCar();
     if (this.car) {
       this.car.group.position.set(this.x, this.y, this.z); this.car.group.rotation.set(0, this.yaw, 0);
@@ -42,13 +51,16 @@ export class RemotePlayer {
       for (const l of this.car.lights) l.intensity = on ? 60 : 0;
       this.char.root.visible = true; this.char.model && (this.char.model.visible = false);
       this.char.root.position.set(this.x, this.y + 0.6, this.z); // tanda nama ikut kereta
+    } else if (a.rd) {
+      this.char.root.visible = false;
     } else {
+      this.char.root.visible = true;
       if (this.char.model) this.char.model.visible = true;
       this.char.root.position.set(this.x, this.y, this.z); this.char.root.rotation.y = this.yaw;
       this.char.setState(a.a || 'idle', a.a === 'run' ? 1 : 1.1);
       this.char.update(dt);
     }
   }
-  _dropCar() { if (this.car) this.factory.disposeFull(this.car); this.car = null; this.carId = null; }
+  _dropCar() { if (this.car) this.factory.disposeFull(this.car); this.car = null; this.carId = null; this.bar = null; }
   dispose() { this._dropCar(); this.char.dispose(); this.tag.material.map.dispose(); this.tag.material.dispose(); }
 }

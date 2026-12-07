@@ -7,8 +7,8 @@ import { randomPaint } from './carModel.js';
 const { ROAD_W, LANE_OFF } = CITY;
 
 export class Traffic {
-  constructor(city, instances, count, seed = 7) {
-    this.city = city; this.inst = instances; this.rng = makeRng(seed);
+  constructor(city, instances, count, seed = 7, lights = null) {
+    this.city = city; this.lights = lights; this.inst = instances; this.rng = makeRng(seed);
     this.cars = []; this.nextId = 0;
     for (let i = 0; i < count; i++) this.spawn();
   }
@@ -57,6 +57,11 @@ export class Traffic {
       const turnAmt = Math.abs(angleDiff(c.yaw, want));
       let targetSpeed = c.phase === 'turn' ? 6 : c.cruise;
       if (turnAmt > 0.6) targetSpeed = Math.min(targetSpeed, 4);
+      // patuh lampu isyarat: berhenti di garisan sebelum simpang
+      if (this.lights && c.phase === 'lane') {
+        const axis = c.a.x !== c.b.x ? 'ew' : 'ns', st = this.lights.state(c.b, axis);
+        if (st === 'red' || (st === 'yellow' && dist > 9)) targetSpeed = Math.min(targetSpeed, Math.max(0, (dist - 1.2) * 0.8));
+      }
       // halangan di hadapan
       const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
       const check = (o) => {

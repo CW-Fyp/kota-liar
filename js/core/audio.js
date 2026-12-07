@@ -33,6 +33,18 @@ export class Audio {
     o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
   }
+  // Siren polis: osilator yang frekuensinya diayun oleh LFO
+  siren(on, dist = 50) {
+    if (!this.ctx) return;
+    if (!this.sir) {
+      const o = this.ctx.createOscillator(), lfo = this.ctx.createOscillator(), lg = this.ctx.createGain(), g = this.ctx.createGain();
+      o.type = 'square'; o.frequency.value = 760; lfo.frequency.value = 1.6; lg.gain.value = 260;
+      lfo.connect(lg); lg.connect(o.frequency); g.gain.value = 0; o.connect(g); g.connect(this.master); o.start(); lfo.start();
+      this.sir = g;
+    }
+    const v = on ? Math.max(0, 0.05 * (1 - dist / 160)) : 0;
+    this.sir.gain.setTargetAtTime(v, this.ctx.currentTime, 0.2);
+  }
   horn() { this.beep(392, 0.35, 'square', 0.12); this.beep(494, 0.35, 'square', 0.08); }
   cash() { this.beep(1046, 0.08); setTimeout(() => this.beep(1568, 0.12), 70); }
   crash(power) { this.beep(90 + Math.random() * 40, 0.25, 'sawtooth', Math.min(0.3, power * 0.03)); }

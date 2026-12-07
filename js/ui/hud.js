@@ -25,7 +25,7 @@ export class Hud {
   }
   players(list, show) {
     this.el.players.classList.toggle('hidden', !show);
-    if (show) this.el.players.innerHTML = '<b>PEMAIN DALAM BILIK</b><br>' + list.map((p) => `• ${esc(p.name)}${p.self ? ' (awak)' : ''}${p.id === 'host' ? ' ★ host' : ''}`).join('<br>');
+    if (show) this.el.players.innerHTML = '<b>PEMAIN DALAM BILIK</b><br>' + list.map((p) => `• ${esc(p.name)}${p.self ? ' (awak)' : ''}${p.id === 'host' ? ' (host)' : ''}${p.w ? ' <span style="color:#ffd24a">' + '★'.repeat(p.w) + '</span>' : ''}`).join('<br>');
   }
   race(html) { this.el.raceBox.classList.toggle('hidden', !html); if (html) this.el.raceBox.innerHTML = html; }
   big(t) { this.el.bigText.classList.toggle('hidden', !t); if (t) this.el.bigText.textContent = t; }

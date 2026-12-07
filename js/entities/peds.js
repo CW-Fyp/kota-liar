@@ -32,7 +32,8 @@ export class Peds {
           const dx = p.x - t.x, dz = p.z - t.z, d = Math.hypot(dx, dz);
           if (d < 2.2 && t.speed > 5) { // dirempuh
             const k = Math.min(t.speed, 20) * 0.6;
-            p.vx = t.vx * 0.5 + (dx / d) * k * 0.4; p.vz = t.vz * 0.5 + (dz / d) * k * 0.4; p.down = 2.5; break;
+            p.vx = t.vx * 0.5 + (dx / d) * k * 0.4; p.vz = t.vz * 0.5 + (dz / d) * k * 0.4; p.down = 2.5;
+            if (t.me) this.onHitByPlayer?.(); break;
           }
           if (d < 9 && t.speed > 7) { p.flee = 2.5; p.fx = dx / d; p.fz = dz / d; }
         }

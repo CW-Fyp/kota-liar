@@ -2,7 +2,7 @@
 // host semak & sebar kepada yang lain (id pengirim ditetapkan oleh host, bukan klien).
 import { PeerHost, PeerClient, LocalHost, LocalClient } from './transport.js';
 
-const ALLOWED = new Set(['s', 'chat', 'carTake', 'carDrop', 'raceFinish', 'raceProg']);
+const ALLOWED = new Set(['s', 'chat', 'carTake', 'carDrop', 'raceFinish', 'raceProg', 'hit', 'derbyOut', 'cnrEscaped']);
 
 export class Session {
   constructor({ role, code, local, profile }) {
@@ -50,7 +50,7 @@ export class Session {
     m.id = from;
     if (m.t === 'chat') m.text = this.clean(m.text, 120);
     this._track(m);
-    if (m.t !== 'raceFinish') this.tr.broadcast(m, from);
+    if (!['raceFinish', 'derbyOut', 'cnrEscaped'].includes(m.t)) this.tr.broadcast(m, from);
     this.emit(m.t, m);
   }
   _clientReceive(m) {
