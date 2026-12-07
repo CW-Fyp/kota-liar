@@ -29,6 +29,8 @@ import { Hud } from './ui/hud.js';
 import { Minimap } from './ui/minimap.js';
 import { TouchControls, isTouchDevice } from './ui/touch.js';
 import { Account } from './game/account.js';
+import { PauseMenu } from './ui/pauseMenu.js';
+import { Story } from './modes/story.js';
 import { CARS, applyFinish } from './data/garage.js';
 import { makeRng } from './core/rng.js';
 
@@ -57,6 +59,15 @@ class Game {
   // ================= BOOT =================
   async boot() {
     const canvas = $('game');
+    const TIPS = ['Tekan F dekat kereta untuk memandu. Kereta trafik pun boleh dicuri, tapi polis akan kejar!',
+      'Bintang kuning = tahap dikehendaki. Lari jauh dari polis selama 15 saat untuk hilangkan satu bintang.',
+      'Tekan K untuk panggil kereta dari garaj awak. Beli kereta laju dengan duit RM.',
+      'Space semasa memandu = brek tangan. Guna untuk drift di selekoh!',
+      'Buka bilik (HOST) dan beri kod 4 huruf kepada kawan untuk main bersama.',
+      'Mod Cerita: cari Abang Jo di bengkel (penanda kuning di peta).',
+      'Pandu sebelah KIRI. Kereta AI berhenti di lampu merah.'];
+    const tip = () => { $('bootTip').textContent = '💡 ' + TIPS[Math.floor(Math.random() * TIPS.length)]; };
+    tip(); this._tipTimer = setInterval(tip, 4500);
     this.touch = isTouchDevice();
     if (this.touch && !this.save.settings._touchInit) { this.save.settings.quality = 'medium'; this.save.settings._touchInit = 1; writeSave(this.save); }
     const quality = Q.get('q') || this.save.settings.quality;
@@ -77,7 +88,7 @@ class Game {
     this.inst = new CarInstances(this.r.scene, this.factory, GAME.TRAFFIC + GAME.PARKED + 40);
     this.traffic = new Traffic(this.city, this.inst, GAME.TRAFFIC, 7, this.lights);
     this.peds = new Peds(this.r.scene, assets, this.city, GAME.PEDS);
-    this.peds.onHitByPlayer = () => { if (!this.mode) this.wanted.crime(1, 'Langgar orang awam', this.hud); };
+    this.peds.onHitByPlayer = () => { if (this.freeish) this.wanted.crime(1, 'Langgar orang awam', this.hud); };
     this.pickups = new Pickups(this.r.scene, this.city, T, GAME.PICKUPS);
     this.race = new Race(this.r.scene, this.city);
     this.wanted = new Wanted(this.r.scene, this.factory, this.city);
@@ -86,10 +97,14 @@ class Game {
     this.rig = new CameraRig(this.r.camera); this.rig.sens = this.save.settings.sens;
     this.minimap = new Minimap($('minimap'), this.city);
     this.account = new Account(this);
+    this.pause = new PauseMenu(this);
+    this.story = new Story(this);
     this._spawnParked();
     this._bindUi();
     this.account.init();
+    this.applySettings();
     this.r.gl.compile(this.r.scene, this.r.camera);
+    clearInterval(this._tipTimer);
     this.clock = new THREE.Timer();
     $('boot').classList.add('hidden');
     this.setState(S.MENU);
@@ -112,8 +127,8 @@ class Game {
   _bindUi() {
     const s = this.save;
     $('inName').value = s.name; $('inModel').value = s.model; $('inColor').value = s.color; $('inQuality').value = this.r.qualityName;
-    $('inSens').value = s.settings.sens; $('inVol').value = s.settings.volume;
     $('btnSolo').onclick = () => this.startGame('solo');
+    $('btnStory').onclick = async () => { await this.startGame('solo'); if (this.player) this.hud.toast(this.story.nextMission ? `Mod Cerita: pergi ke penanda kuning (bengkel ${'Abang Jo'})` : 'Cerita dah tamat! Teruskan main bebas.', 5000); };
     $('btnHost').onclick = () => this.startGame('host');
     $('btnJoin').onclick = () => this.startGame('join', $('inRoom').value);
     $('inQuality').onchange = () => { s.settings.quality = $('inQuality').value; writeSave(s); location.reload(); };
@@ -122,10 +137,7 @@ class Game {
     $('btnRace').onclick = () => { this.hostStartRace(); this.setState(S.PLAYING); };
     $('btnDerby').onclick = () => { this.hostStartDerby(); this.setState(S.PLAYING); };
     $('btnCnr').onclick = () => { this.hostStartCnr(); this.setState(S.PLAYING); };
-    $('btnResultsOk').onclick = () => { this._afterResults?.(); this._afterResults = null; this.setState(S.PLAYING); };
-    $('inSens').oninput = () => { s.settings.sens = +$('inSens').value; this.rig.sens = s.settings.sens; writeSave(s); };
-    $('inVol').oninput = () => { s.settings.volume = +$('inVol').value; this.audio.setVolume(s.settings.volume); writeSave(s); };
-    $('inTime').oninput = () => { this.env.hour = +$('inTime').value; };
+    $('btnResultsOk').onclick = () => { this._afterResults?.(); this._afterResults = null; document.body.classList.remove('desat'); this.setState(S.PLAYING); };
     $('game').addEventListener('click', () => { if (this.state === S.PLAYING && !this.chatting) this.input.lock(); });
     document.addEventListener('pointerlockchange', () => {
       if (!document.pointerLockElement && this.state === S.PLAYING && !this.chatting && !this._noPauseOnUnlock && !this._overlayOpen()) this.setState(S.PAUSED);
@@ -148,13 +160,12 @@ class Game {
     this.touchUi?.show(st === S.PLAYING);
     if (st === S.PLAYING) { this.input.lock(); }
     else { this._noPauseOnUnlock = true; this.input.unlock(); setTimeout(() => { this._noPauseOnUnlock = false; }, 100); }
-    if (st === S.PAUSED) this._refreshPause();
-    if (st === S.MENU) this.account.render();
-    $('inTime').value = this.env?.hour ?? 17;
+    if (st === S.PAUSED) { this._refreshPause(); this.pause.open(); }
+    if (st === S.MENU) { this.account.render(); document.body.classList.remove('desat'); }
   }
   _refreshPause() {
     const canHost = !this.session || this.session.role === 'host', n = this.session ? this.session.players.size : 1;
-    const busy = !!this.mode;
+    const busy = !!this.mode && this.mode !== 'story';
     for (const [id, ok] of [['btnRace', canHost && !busy], ['btnDerby', canHost && !busy], ['btnCnr', canHost && !busy && n >= 2]]) { $(id).disabled = !ok; $(id).style.opacity = ok ? 1 : 0.4; }
     $('modeNote').textContent = !canHost ? '(host sahaja yang boleh mula)' : busy ? '(mod sedang berjalan)' : n < 2 ? '(Polis vs Penjahat perlu 2+ pemain)' : '';
   }
@@ -282,7 +293,7 @@ class Game {
     if (kind === 'parked') { this.inst.release(c.slot); c.slot = -1; this.parked.delete(c.id); }
     else {
       this.traffic.remove(c); id = `${this.session?.id || 'solo'}-${++this.carSeq}`; setTimeout(() => this.traffic.spawn(this.player?.pos), 4000);
-      if (!this.mode) this.wanted.crime(1, 'Curi kereta', this.hud);
+      if (this.freeish) this.wanted.crime(1, 'Curi kereta', this.hud);
     }
     const v = this._makeVehicle(id, c.x, c.z, c.yaw, c.color, c.finish, c.tune);
     this.player.vehicle = v; this.rig.yaw = c.yaw;
@@ -349,7 +360,7 @@ class Game {
       };
       for (const c of this.traffic.cars) hitCircle(c.x, c.z, 2.0, (imp, nx, nz) => {
         c.stun = 3 + imp * 0.1; c.vx = -nx * imp * 0.9; c.vz = -nz * imp * 0.9; c.speed = 0; this._crash(imp);
-        if (imp > 12 && !this.mode) this.wanted.crime(0.5, 'Pandu bahaya', this.hud);
+        if (imp > 12 && this.freeish) this.wanted.crime(0.5, 'Pandu bahaya', this.hud);
       });
       for (const c of this.parked.values()) if (c.slot >= 0) hitCircle(c.x, c.z, 2.0, (imp, nx, nz) => {
         c.x -= nx * imp * 0.08; c.z -= nz * imp * 0.08; c.yaw += (Math.random() - 0.5) * imp * 0.02; this._placeParked(c); this._crash(imp);
@@ -434,7 +445,31 @@ class Game {
     } else if (pos < 0) html += '<br><br>Awak tak sempat tamat.';
     this.overlay('KEPUTUSAN LUMBA', html);
   }
-  overlay(title, html, after = null) { $('resultsTitle').textContent = title; $('resultsList').innerHTML = html; this._afterResults = after; this.setState(S.RESULTS); }
+  overlay(title, html, after = null, fail = false) {
+    $('resultsTitle').textContent = title; $('resultsList').innerHTML = html; this._afterResults = after;
+    document.querySelector('#results .band').classList.toggle('fail', fail);
+    document.body.classList.toggle('desat', fail);
+    this.setState(S.RESULTS);
+  }
+
+  // Tetapan grafik/kawalan dari menu jeda (TETAPAN)
+  applySettings() {
+    const st = this.save.settings;
+    st.resScale ??= 'auto'; st.shadows ??= true; st.bloom ??= true; st.fogMul ??= 1; st.fov ??= 62; st.invertY ??= false; st.showFps ??= false;
+    if (this.r.bloom) this.r.bloom.enabled = !!st.bloom;
+    this.env.sun.castShadow = !!st.shadows && this.r.q.shadows;
+    this.env.fogMul = st.fogMul;
+    this.rig.baseFov = st.fov; this.rig.sens = st.sens; this.rig.invert = !!st.invertY;
+    this.audio.setVolume(st.volume);
+    const maxPr = Math.min(devicePixelRatio, this.r.q.pixelRatio);
+    if (st.resScale !== 'auto') { this.r.gl.setPixelRatio(maxPr * st.resScale); this.r.resize(); }
+  }
+  // Letak kereta garaj (tanpa naik) di satu titik - untuk misi cerita
+  summonCarAt(x, z) {
+    const ch = this.account.choice, id = `story-${++this.carSeq}`;
+    const car = { id, x, z, yaw: 0, color: ch.color, slot: this.inst.alloc(ch.color), finish: ch.finish, tune: CARS[ch.car]?.tune };
+    this.parked.set(id, car); this._placeParked(car);
+  }
 
   // ================= DERBY =================
   hostStartDerby() {
@@ -488,6 +523,7 @@ class Game {
     else if (pos === 1) { this.addMoney(300); html += '<br><br>Tempat kedua: <b style="color:#7dff8a">RM 300</b>'; }
     this.overlay('KEPUTUSAN DERBY', html, () => this._leaveArena());
     this._endModeCleanup(false);
+    if (this.story.active) this.story.onDerbyResult(pos);
   }
   _leaveArena() { // keluar dari arena ke jalan lingkaran utara
     const v = this.player.vehicle;
@@ -579,12 +615,16 @@ class Game {
 
   // ================= TERTANGKAP (oleh polis AI) =================
   busted() {
+    this.save.stats.busted = (this.save.stats.busted || 0) + 1;
     const fine = Math.min(this.save.money, Math.max(100, Math.floor(this.save.money * 0.1)));
     this.addMoney(-fine); this.wanted.clear(); this.audio.siren(false);
     if (this.player.vehicle) this.exitCar();
     const sp = this.city.spawn; this.player.x = sp.x; this.player.z = sp.z; this.player.y = this.city.heightAt(sp.x, sp.z);
-    this.overlay('TERTANGKAP!', `Polis menangkap awak.<br>Denda: <b style="color:#ff6b6b">RM ${fine}</b><br><br>Awak dihantar ke balai polis.`);
+    if (this.story.onBusted()) return; // misi cerita gagal (story papar skrin sendiri)
+    this.overlay('TERTANGKAP!', `Polis menangkap awak.<br>Denda: <b style="color:#ff6b6b">RM ${fine}</b><br><br>Awak dihantar ke balai polis.`, null, true);
   }
+
+  get freeish() { return !this.mode || this.mode === 'story'; }
 
   addMoney(v) { this.account.money(v); this._dirtySave = true; }
 
@@ -611,7 +651,7 @@ class Game {
 
   // Resolusi adaptif: jika FPS < 45 berterusan, kurangkan resolusi render sedikit demi sedikit
   _adapt() {
-    if (document.visibilityState !== 'visible' || this.state !== S.PLAYING) return;
+    if (document.visibilityState !== 'visible' || this.state !== S.PLAYING || this.save.settings.resScale !== 'auto') return;
     const gl = this.r.gl, maxPr = Math.min(devicePixelRatio, this.r.q.pixelRatio);
     this._lowN = this.fps < 45 ? (this._lowN || 0) + 1 : 0; this._highN = this.fps > 58 ? (this._highN || 0) + 1 : 0;
     let pr = gl.getPixelRatio();
@@ -658,7 +698,7 @@ class Game {
       if (I.hit('KeyL')) v.lightsOn = !v.lightsOn;
       if (I.hit('KeyH')) { this.audio.horn(); for (const pd of this.peds.list) if (Math.hypot(pd.x - v.x, pd.z - v.z) < 15) { pd.flee = 2; const d = Math.hypot(pd.x - v.x, pd.z - v.z) || 1; pd.fx = (pd.x - v.x) / d; pd.fz = (pd.z - v.z) / d; } }
       if (I.hit('KeyR')) { v.vx = v.vz = 0; v.y += 0.5; this.hud.toast('Kereta dipulihkan'); }
-      if (I.hit('KeyF')) { if (this.mode) this.hud.toast('Tak boleh keluar semasa mod berjalan'); else if (v.speed < 4) this.exitCar(); else this.hud.toast('Perlahankan dulu untuk keluar'); }
+      if (I.hit('KeyF')) { if (!this.freeish) this.hud.toast('Tak boleh keluar semasa mod berjalan'); else if (v.speed < 4) this.exitCar(); else this.hud.toast('Perlahankan dulu untuk keluar'); }
       this.audio.engine(true, Math.min(1, Math.abs(v.vF) / 45 + (c.throttle ? 0.1 : 0)));
     } else { // ---- berjalan kaki ----
       p.updateFoot(dt, frozen ? NO_INPUT : I, this.rig.yaw, this.city);
@@ -667,7 +707,7 @@ class Game {
       else if (near) prompt = 'Tekan F untuk naik kereta';
       if (near && I.hit('KeyF')) this.enterCar(near);
       else if (rc && I.hit('KeyG')) this.startRide(rc);
-      if (I.hit('KeyK')) { if (this.mode) this.hud.toast('Tak boleh semasa mod berjalan'); else this.summonCar(); }
+      if (I.hit('KeyK')) { if (!this.freeish) this.hud.toast('Tak boleh semasa mod berjalan'); else this.summonCar(); }
     }
     this._dynamicCollisions();
     p.vehicle?.sync(this.env.night);
@@ -675,6 +715,7 @@ class Game {
     p.syncModel(dt);
     if (this.ride) p.char.root.visible = false;
     this.hud.prompt(prompt);
+    this.story.update(dt);
 
     // ---- dunia hidup ----
     const pos = p.pos, myV = p.vehicle;
@@ -689,7 +730,7 @@ class Game {
     for (const r of this.remotes.values()) r.update(dt, this.env.night);
 
     // ---- polis & dikehendaki (hanya bila tiada mod) ----
-    if (!this.mode && !this.ride) { if (this.wanted.update(dt, p, this.env.night, this.audio) === 'busted') this.busted(); }
+    if (this.freeish && !this.ride) { if (this.wanted.update(dt, p, this.env.night, this.audio) === 'busted') this.busted(); }
     const st = Math.ceil(this.wanted.stars);
     $('stars').textContent = st > 0 ? '★'.repeat(st) + '☆'.repeat(5 - st) : '';
     $('stars').classList.toggle('flash', this.wanted.evading);
@@ -713,7 +754,7 @@ class Game {
 
     // ---- HUD ----
     this.hud.money(this.save.money);
-    this.hud.clock(this.env.clockText + (Q.has('debug') ? ` · ${this.fps} FPS` : ''));
+    this.hud.clock(this.env.clockText + (Q.has('debug') || this.save.settings.showFps ? ` · ${this.fps} FPS` : ''));
     this.hud.speed(myV ? Math.abs(myV.vF) * 3.6 : null);
     $('health').classList.toggle('hidden', this.mode !== 'derby' || !myV);
     if (this.mode === 'derby' && myV) $('healthFill').style.width = Math.max(0, myV.health) + '%';
@@ -728,6 +769,8 @@ class Game {
     let target = null;
     if (this.mode === 'race') target = this.race.next;
     else if (this.mode === 'cnr' && this.cnr?.role === 'rob') target = this.cnr.esc;
+    else if (this.story.active && this.story.target) target = this.story.target;
+    else if (this.story.markers.length) target = this.story.markers[0];
     this.minimap.draw(pos, this.rig.yaw, players, target);
 
     // ---- hantar keadaan ke rangkaian ----

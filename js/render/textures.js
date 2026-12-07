@@ -116,6 +116,20 @@ export function makeTextures(aniso = 8) {
     T.dash = tex(c, { aniso });
   }
 
+  // ---------- RUMPUT (lembut, tiada bintik tajam yang 'berkelip') ----------
+  {
+    const S = 1024; const [c, g] = canvas(S);
+    g.fillStyle = '#4f6b34'; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 260; i++) { // tompok warna besar & lembut
+      const x = rng() * S, y = rng() * S, r = rng.range(40, 160);
+      const grd = g.createRadialGradient(x, y, 0, x, y, r);
+      const tone = rng() < 0.5 ? `rgba(${90 + rng.range(-15, 15) | 0},${120 + rng.range(-15, 20) | 0},60,0.35)` : `rgba(55,${80 + rng.range(-10, 10) | 0},35,0.35)`;
+      grd.addColorStop(0, tone); grd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    speckle(g, S, S, rng, 22000, 0.03, 0.08, 120); // butiran halus, kontras rendah
+    T.grassSoft = tex(c, { aniso });
+  }
+
   // ---------- DAUN (peta normal bergerutu untuk kanopi pokok) ----------
   {
     const S = 512; const [c, g] = canvas(S);

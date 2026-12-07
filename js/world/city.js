@@ -124,9 +124,8 @@ export class City {
     const walkMesh = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ map: T.pavement, roughness: 0.85 }));
     walkMesh.receiveShadow = true; this.group.add(walkMesh);
 
-    const grassTex = assets.grass || T.pavement;
-    if (assets.grass) { grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping; grassTex.anisotropy = 8; }
-    const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1, color: 0x9fbf7a });
+    // Rumput: tekstur lembut prosedural (tekstur foto lama nampak bertompok/berkelip dari jauh)
+    const grassMat = new THREE.MeshStandardMaterial({ map: T.grassSoft, roughness: 1, color: 0xffffff });
     const parks = new THREE.Mesh(grassB.build(), grassMat); parks.receiveShadow = true; this.group.add(parks);
 
     // Tanah pulau di luar jalan lingkaran + tembok laut
@@ -307,10 +306,10 @@ export class City {
     const head = new THREE.InstancedMesh(headG, headMat, spots.length);
     // "kolam cahaya" palsu di atas jalan (murah, tiada lampu sebenar)
     const pc = document.createElement('canvas'); pc.width = pc.height = 128; const g = pc.getContext('2d');
-    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64); grd.addColorStop(0, 'rgba(255,210,150,0.9)'); grd.addColorStop(1, 'rgba(255,190,120,0)');
+    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64); grd.addColorStop(0, 'rgba(255,220,170,0.55)'); grd.addColorStop(0.55, 'rgba(255,200,140,0.18)'); grd.addColorStop(1, 'rgba(255,190,120,0)');
     g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
-    const poolMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pc), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
-    const poolG = new THREE.PlaneGeometry(11, 11); poolG.rotateX(-Math.PI / 2);
+    const poolMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pc), color: 0xffb070, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+    const poolG = new THREE.PlaneGeometry(9, 9); poolG.rotateX(-Math.PI / 2);
     const pool = new THREE.InstancedMesh(poolG, poolMat, spots.length);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
     spots.forEach(([x, z, yaw], k) => {
@@ -344,8 +343,8 @@ export class City {
 
   setNight(n) {
     for (const { mat, max } of this.nightMats) mat.emissiveIntensity = n * max;
-    this.lampHead.emissiveIntensity = n > 0.35 ? 4 * n : 0;
-    this.lampPool.opacity = Math.max(0, (n - 0.35) * 0.55);
+    this.lampHead.emissiveIntensity = n > 0.35 ? 2.2 * n : 0;
+    this.lampPool.opacity = Math.max(0, (n - 0.35) * 0.4);
   }
 
   // ---------- GRAF JALAN (untuk trafik AI) ----------

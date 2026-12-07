@@ -47,7 +47,7 @@ export class Environment {
     };
     pm.dispose();
     this._sunDir = new THREE.Vector3();
-    this.listeners = []; // modul lain boleh dengar perubahan 'night'
+    this.listeners = []; this.fogMul = 1; // modul lain boleh dengar perubahan 'night'
   }
 
   update(dt, focus, frozen = false) {
@@ -74,19 +74,19 @@ export class Environment {
     // Snap kamera bayang kepada grid teksel supaya bayang tak "berkelip" bila bergerak
     this.sun.intensity = sunUp ? lerp(0.6, 3.2, smooth(-2, 25, elev)) : 0.35;
     this.sun.color.setHSL(sunUp ? lerp(0.07, 0.12, smooth(0, 30, elev)) : 0.6, sunUp ? lerp(0.85, 0.15, smooth(0, 35, elev)) : 0.4, sunUp ? 0.6 : 0.75);
-    this.hemi.intensity = lerp(0.12, 0.65, day);
+    this.hemi.intensity = lerp(0.26, 0.65, day); // malam tak terlalu gelap
     this.hemi.color.setHSL(0.58, 0.5, lerp(0.35, 0.8, day));
 
     const fogDay = new THREE.Color(0xb3c4d6), fogDusk = new THREE.Color(0xd29a74), fogNight = new THREE.Color(0x0b1020);
     const fc = fogNight.clone().lerp(fogDay, day).lerp(fogDusk, clamp(dusk, 0, 1) * 0.55);
     this.scene.fog.color.copy(fc);
-    this.scene.fog.density = lerp(0.0022, 0.0007, day);
+    this.scene.fog.density = lerp(0.0022, 0.0007, day) * this.fogMul;
 
     this.stars.material.opacity = smooth(0.55, 0.95, this.night);
     // Pilih peta HDR ikut waktu
     const env = this.night > 0.75 ? this.envs.night : (dusk > 0.45 ? this.envs.dusk : this.envs.day);
     if (env && this.scene.environment !== env) this.scene.environment = env;
-    this.scene.environmentIntensity = lerp(0.25, 1.0, day);
+    this.scene.environmentIntensity = lerp(0.38, 1.0, day);
     this.renderer.gl.toneMappingExposure = lerp(0.9, 0.62, day);
     this.renderer.setNight(this.night);
   }

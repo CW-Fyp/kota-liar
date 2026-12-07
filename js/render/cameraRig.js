@@ -6,14 +6,14 @@ import { clamp, damp, dampAngle } from '../core/rng.js';
 export class CameraRig {
   constructor(camera) {
     this.cam = camera; this.yaw = 0; this.pitch = 0.25; this.dist = 4.5;
-    this.idle = 10; this.target = new THREE.Vector3(); this.sens = 1.4;
+    this.idle = 10; this.target = new THREE.Vector3(); this.sens = 1.4; this.baseFov = 62; this.invert = false;
     this._dir = new THREE.Vector3(); this._o = new THREE.Vector3();
   }
   update(dt, input, focus, inCar, carYaw, speed, col) {
     const dx = input.mouseDX, dy = input.mouseDY;
     if (dx || dy) this.idle = 0; else this.idle += dt;
     this.yaw -= dx * 0.0022 * this.sens;
-    this.pitch = clamp(this.pitch + dy * 0.0018 * this.sens, -0.35, 1.2);
+    this.pitch = clamp(this.pitch + (this.invert ? -dy : dy) * 0.0018 * this.sens, -0.35, 1.2);
     // dalam kereta: kamera kembali ke belakang selepas tetikus berhenti
     if (inCar && this.idle > 1.0 && speed > 2) {
       this.yaw = dampAngle(this.yaw, carYaw, 2.5, dt);
@@ -35,7 +35,7 @@ export class CameraRig {
     this.cam.position.copy(this._o);
     const look = this.target.clone(); if (!inCar) { look.x += -Math.cos(this.yaw) * 0.45; look.z += Math.sin(this.yaw) * 0.45; }
     this.cam.lookAt(look);
-    const fov = inCar ? 62 + Math.min(speed, 45) * 0.32 : 62;
+    const fov = inCar ? this.baseFov + Math.min(speed, 45) * 0.32 : this.baseFov;
     if (Math.abs(this.cam.fov - fov) > 0.05) { this.cam.fov = damp(this.cam.fov, fov, 3, dt); this.cam.updateProjectionMatrix(); }
   }
 }

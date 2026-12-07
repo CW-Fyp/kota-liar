@@ -3,7 +3,8 @@
 import { Character } from './character.js';
 import { makeRng, dampAngle, angleDiff } from '../core/rng.js';
 
-const TINTS = ['#d9d9d9', '#c97b63', '#6c8ebf', '#d6b656', '#82b366', '#b85450', '#9673a6', '#f0a30a'];
+// warna pakaian semula jadi (bukan oren terang)
+const TINTS = ['#3b4a63', '#5a5a5a', '#7a2e2e', '#4b5d3a', '#2f3640', '#8a7356', '#2c4f6b', '#6b4a6b', '#9a9a9a'];
 
 export class Peds {
   constructor(scene, assets, city, count) {

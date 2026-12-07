@@ -55,18 +55,11 @@ Lihat `docs/BLUEPRINT.md` bahagian 2. Fail penting:
 - M2 siap: tumpang kereta kawan (G), lampu isyarat + trafik patuh, polis & bintang dikehendaki + TERTANGKAP, Polis vs Penjahat (2+ pemain), Derby (solo lawan 3 bot / multiplayer).
 - M3 siap: akaun, leaderboard (duit/lumba/derby/polis), garaj 5 kereta + 4 jenis cat (beli guna RM), K = panggil kereta garaj.
 - Kawalan sentuh iPad; app desktop (PWA).
+- UI gaya sinematik (rujukan susun atur GTA V, aset sendiri): menu jeda bertab PETA/MOD/TETAPAN/STATISTIK (`js/ui/pauseMenu.js`),
+  11 tetapan grafik/kawalan (`applySettings()` dalam main.js), peta mini segi empat, jalur MISI BERJAYA/GAGAL (+ skrin hitam-putih), loading bergambar + tip.
+- MOD CERITA (`js/modes/story.js`): 5 misi dengan Abang Jo di bengkel (penanda kuning); diuji penuh 1-5. Mod 'story' benarkan polis, keluar kereta & K.
+- Betulkan glitch video pengguna: rumput prosedural lembut (`T.grassSoft`), cahaya lampu jalan dilembutkan, pejalan kaki warna semula jadi, malam lebih cerah sikit.
 - Ujian automatik ada dalam `tests/` (Playwright + Chrome headless, SwiftShader).
-
-## KERJA SEPARUH JALAN (cawangan `wip-ui-cerita`, BELUM di-deploy)
-Dihentikan 7 Dis 2026 20:45 atas permintaan pengguna. `main` = versi live yang stabil.
-- SIAP (belum diintegrasi): `index.html` (menu jeda bertab, loading bergambar, jalur keputusan, #subs/#objective, butang MOD CERITA),
-  CSS gaya sinematik (hujung `css/style.css`), `js/ui/pauseMenu.js` (tab PETA/MOD/TETAPAN/STATISTIK + tetapan grafik),
-  `js/modes/story.js` (5 misi cerita, NPC Abang Jo), `assets/ui/loading.jpg` (perlu diganti gambar tanpa HUD).
-- BELUM: sambung ke `main.js` -> import PauseMenu & Story; `applySettings()` (resScale, shadows, bloom, fogMul, fov, invertY, showFps);
-  `overlay(title, html, after, fail)` tambah kelas `.band.fail` + `body.desat`; `summonCarAt(x,z)`; mod 'story' benarkan polis/keluar kereta/K;
-  `busted()` panggil `story.onBusted()`; `showDerbyResults` panggil `story.onDerbyResult(pos)`; minimap jadi segi empat (clip roundRect);
-  boot tips (#bootTip); butang btnStory; buang ikatan lama inSens/inVol/inTime; CameraRig guna baseFov & invert; pokok palma.
-- Rujukan UI: gameuidatabase GTA V (id=115) & video gameplay GTA V (hanya susun atur, jangan salin aset/logo/fon).
 
 ## Isu tertunggak / had
 - Online sebenar (PeerJS) belum diuji dengan 2 komputer berbeza. Yang diuji hanya transport tempatan. Sesetengah rangkaian (CGNAT telco) mungkin perlukan TURN.
@@ -75,4 +68,5 @@ Dihentikan 7 Dis 2026 20:45 atas permintaan pengguna. `main` = versi live yang s
 - Trafik, polis AI & pejalan kaki berbeza bagi setiap pemain (tak di-sync).
 - Semua kereta garaj guna model 3D yang sama (beza prestasi & cat sahaja).
 - Duit dikira di pelayar pemain (P2P), pelayan hanya hadkan kadar. Untuk game kawan-kawan memadai.
+- Deploy ke cPanel perlukan laptop pengguna hidup (sesi cPanel dalam browser laptop). Cadangan: cron job cPanel auto-pull.
 - FPS sebenar belum diukur pada GPU sebenar (persekitaran ujian guna CPU SwiftShader ≈20 FPS).

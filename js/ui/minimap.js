@@ -21,10 +21,10 @@ export class Minimap {
   }
   // camYaw: kamera; players: [{x,z,color,self,yaw}]; target: {x,z} atau null
   draw(center, camYaw, players, target) {
-    const g = this.g, S = this.c.width, zoom = 2.2; // piksel peta besar -> piksel skrin
-    g.save(); g.clearRect(0, 0, S, S);
-    g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); g.clip();
-    g.translate(S / 2, S / 2); g.rotate(Math.PI + camYaw); g.scale(zoom, zoom);
+    const g = this.g, S = this.c.width, H = this.c.height, zoom = 2.2; // piksel peta besar -> piksel skrin
+    g.save(); g.clearRect(0, 0, S, H);
+    g.beginPath(); g.roundRect(0, 0, S, H, 12); g.clip();
+    g.translate(S / 2, H * 0.62); // pemain sedikit ke bawah: lebih banyak jalan di hadapan nampak g.rotate(Math.PI + camYaw); g.scale(zoom, zoom);
     // peta: x dunia -> kanan, z dunia -> bawah (kemudian diputar ikut kamera)
     g.scale(-1, 1);
     g.drawImage(this.base, -this.P(center.x), -this.P(center.z));
@@ -40,7 +40,7 @@ export class Minimap {
     g.restore();
     const me = players.find((p) => p.self);
     if (me) { // anak panah pemain: atas = arah kamera
-      g.save(); g.translate(S / 2, S / 2); g.rotate(-me.yaw);
+      g.save(); g.translate(S / 2, H * 0.62); g.rotate(-me.yaw);
       g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.5); g.lineTo(-6.5, 7); g.closePath(); g.fill(); g.stroke(); g.restore();
     }
@@ -48,8 +48,10 @@ export class Minimap {
     if (target) {
       const dx = target.x - center.x, dz = target.z - center.z;
       const ang = Math.atan2(dx, dz) - camYaw, dist = Math.hypot(dx, dz) * ts * zoom;
-      if (dist > S / 2 - 8) {
-        const r = S / 2 - 10, x = S / 2 - Math.sin(ang) * r, y = S / 2 - Math.cos(ang) * r;
+      const sx = -Math.sin(ang), sy = -Math.cos(ang), cx = S / 2, cy = H * 0.62;
+      const tEdge = Math.min(Math.abs((sx > 0 ? S - 10 - cx : cx - 10) / (sx || 1e-6)), Math.abs((sy > 0 ? H - 10 - cy : cy - 10) / (sy || 1e-6)));
+      if (dist > tEdge) {
+        const x = cx + sx * tEdge, y = cy + sy * tEdge;
         g.fillStyle = '#ffc400'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
       }
     }
