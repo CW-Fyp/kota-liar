@@ -1,0 +1,7 @@
+# Fail sulit / khusus pelayan - JANGAN masuk GitHub
+.htaccess
+api/config.php
+*.env
+.env*
+*.sqlite
+*.log

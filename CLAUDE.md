@@ -15,10 +15,12 @@ Parameter URL untuk debug/ujian:
 - `?net=local` (BroadcastChannel antara tab, tanpa internet)
 
 ## Hosting (cPanel)
-- Live: https://gamekota.unisoc.cc (folder `public_html/gamekota.unisoc.cc`, home `/home2/unisoccc`).
-- Repo di-clone dalam cPanel Git Version Control ke `/home2/unisoccc/repositories/kota-liar`.
+- Live: https://gamekota.unisoc.cc (folder `public_html/gamekota.unisoc.cc`).
+- Repo di-clone dalam cPanel Git Version Control ke `~/repositories/kota-liar`.
 - Cara update: push ke GitHub → cPanel Git → Manage → Pull or Deploy → **Update from Remote** → **Deploy HEAD Commit** (ikut `.cpanel.yml`).
 - Salinan tempatan di laptop pengguna: `D:\Games Claude`.
+- **ARAHAN PENGGUNA:** setiap perubahan mesti dikemas kini SERENTAK ke GitHub dan cPanel (push + deploy), dan ke `D:\Games Claude`.
+- **ARAHAN PENGGUNA:** JANGAN letak API key, kata laluan, `.htaccess` atau fail sulit dalam GitHub. `.htaccess` dan `api/config.php` hanya wujud di pelayan (lihat `.gitignore`). Contoh tanpa rahsia: `api/config.sample.php`.
 
 ## Struktur
 Lihat `docs/BLUEPRINT.md` bahagian 2. Fail penting:
